@@ -141,3 +141,5 @@ PS> Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert
 
 # sign as you would with signtool, bbb being the thumbprint of the certificate to use (retrieved just before)
 PS> signtool.exe sign /fd sha256 /tr http://ts.ssl.com /td sha256 /sha1 bbb .\kiwix-serve.exe
+```
+With some Windows executable formats such as appx, msix, and possibly others, you will need to ensure that the subject name of the app's manifest (aka publisher) exactly matches the subject mane of the certificate. See https://learn.microsoft.com/en-gb/windows/win32/appxpkg/how-to-sign-a-package-using-signtool for more information.
