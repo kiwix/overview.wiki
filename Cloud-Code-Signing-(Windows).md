@@ -140,4 +140,4 @@ PS> Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert
 # can also be checked by launching certmgr.exe and looking into Personal/Certificates folder (use refresh if it was opened prior to load)
 
 # sign as you would with signtool, bbb being the thumbprint of the certificate to use (retrieved just before)
-PS> signtool.exe sign /fd sha256 /t http://ts.ssl.com /td sha256 /sha1 bbb .\kiwix-serve.exe
+PS> signtool.exe sign /fd sha256 /tr http://ts.ssl.com /td sha256 /sha1 bbb .\kiwix-serve.exe
