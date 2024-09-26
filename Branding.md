@@ -12,7 +12,7 @@ Harvest   | Zimit                                | Zimit               | https:/
 Broadcast | Kiwix Library                        | Kiwix Library       | https://github.com/kiwix/libkiwix          | https://library.kiwix.org  |
 Broadcast | Kiwix Server                         | `kiwix-serve`       | https://github.com/kiwix/kiwix-tools       |                            |
 Broadcast | Kiwix Imager App                     | Kiwix Imager        | https://github.com/offspot/kiwix-hotspot   |                            |
-Broadcast | Kiwix Imager Service                 | Kiwix Imager        | https://github.com/offspot/cardshop        | https://imager.kiwix.org   |
+Broadcast | Kiwix Imager Service                 | Kiwix Imager        | https://github.com/offspot/imager-service  | https://imager.kiwix.org   |
 Broadcast | Kiwix Hotspot                        | Hotspot             | n/a - Device/Service                       |                            |
 Reader    | Kiwix Android                        | Kiwix               | https://github.com/kiwix/kiwix-android     |                            |
 Reader    | Kiwix Windows                        | Kiwix               | https://github.com/kiwix/kiwix-desktop     |                            |
