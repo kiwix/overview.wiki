@@ -23,6 +23,9 @@ Reader    | Kiwix Chrome                         | Kiwix               | https:/
 Reader    | Kiwix Edge                           | Kiwix               | https://github.com/kiwix/kiwix-js          |                            |
 Reader    | Kiwix Firefox                        | Kiwix               | https://github.com/kiwix/kiwix-js          |                            |
 Reader    | Kiwix UWP                            | Kiwix               | https://github.com/kiwix/kiwix-js-windows  |                            |
-Reader    | Wikimed powered by Kiwix             | Wikimed             |                                            | Custom Android apps        |
-Reader    | Wikivoyage powered by Kiwix          | Wikivoyage          |                                            | Custom Android apps        |
-Reader    | Chemistry & Physics powered by Kiwix | Chemistry & Physics |                                            | Custom Android apps        |
+
+## Custom Apps (all OSes)
+* The title should be the one of the content
+* The motto or the short-description of the custom does not have to name Kiwix
+* We expect the app long-description to write "Powered by Kiwix" (with "Kiwix" been a link to https://www.kiwix.org if possible)
+* The "About" (or similar) should clearly state that the engine is Kiwix
