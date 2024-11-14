@@ -22,10 +22,17 @@ Reader    | Kiwix macOS                          | Kiwix               | https:/
 Reader    | Kiwix Chrome                         | Kiwix               | https://github.com/kiwix/kiwix-js          |                            |
 Reader    | Kiwix Edge                           | Kiwix               | https://github.com/kiwix/kiwix-js          |                            |
 Reader    | Kiwix Firefox                        | Kiwix               | https://github.com/kiwix/kiwix-js          |                            |
-Reader    | Kiwix UWP                            | Kiwix               | https://github.com/kiwix/kiwix-js-windows  |                            |
+
+## Existing, not discussed yet ⚠️
+
+Task      | Branded as                           | Own name            | Repo(s)                                    | Use case                   |
+--------- | ------------------------------------ | ------------------- | ------------------------------------------ | -------------------------- |
+Reader    | Kiwix PWA                            | Kiwix               | https://github.com/kiwix/kiwix-js-pwa      |                            |
+Reader    | Kiwix Electron                       | Kiwix               | https://github.com/kiwix/kiwix-js-pwa      |                            |
 
 ## Custom Apps (all OSes)
+
 * The title should be the one of the content
 * The motto or the short-description of the custom does not have to name Kiwix
-* We expect the app long-description to write "Powered by Kiwix" (with "Kiwix" been a link to https://www.kiwix.org if possible)
+* We expect the app long-description to write "Powered by Kiwix" (with "Kiwix" being a link to https://www.kiwix.org if possible)
 * The "About" (or similar) should clearly state that the engine is Kiwix
