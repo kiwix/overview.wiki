@@ -26,7 +26,7 @@ Reader    | Kiwix JS                             | Kiwix               | https:/
 Task      | Branded as                           | Own name            | Repo(s)                                    | Use case                   |
 --------- | ------------------------------------ | ------------------- | ------------------------------------------ | -------------------------- |
 Reader    | Kiwix PWA                            | Kiwix               | https://github.com/kiwix/kiwix-js-pwa      | https://pwa.kiwix.org      |
-Reader    | Kiwix Electron                       | Kiwix               | https://github.com/kiwix/kiwix-js-pwa      |                            |
+Reader    | Kiwix JS                             | Kiwix               | https://github.com/kiwix/kiwix-js-pwa            | Electron app for various systems                           |
 
 ## Custom Apps (all OSes)
 
