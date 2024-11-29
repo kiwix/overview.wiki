@@ -34,3 +34,7 @@ Reader    | Kiwix JS                             | Kiwix               | https:/
 * The motto or the short-description of the custom does not have to name Kiwix
 * We expect the app long-description to write "Powered by Kiwix" (with "Kiwix" being a link to https://www.kiwix.org if possible)
 * The "About" (or similar) should clearly state that the engine is Kiwix
+
+## Visuals
+
+Look at [icons and other visuals](https://github.com/kiwix/overview/tree/main/branding).
