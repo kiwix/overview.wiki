@@ -19,9 +19,7 @@ Reader    | Kiwix Windows                        | Kiwix               | https:/
 Reader    | Kiwix Linux                          | Kiwix               | https://github.com/kiwix/kiwix-desktop     |                            |
 Reader    | Kiwix iOS                            | Kiwix               | https://github.com/kiwix/apple             |                            |
 Reader    | Kiwix macOS                          | Kiwix               | https://github.com/kiwix/apple             |                            |
-Reader    | Kiwix JS                             | Kiwix               | https://github.com/kiwix/kiwix-js          |                            |
-Reader    | Kiwix JS                             | Kiwix               | https://github.com/kiwix/kiwix-js          |                            |
-Reader    | Kiwix JS                             | Kiwix               | https://github.com/kiwix/kiwix-js          |                            |
+Reader    | Kiwix JS                             | Kiwix               | https://github.com/kiwix/kiwix-js          | Browser extension for Firefox, Edge and Chrome                           | 
 
 ## Existing, not discussed yet ⚠️
 
