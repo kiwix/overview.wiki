@@ -19,9 +19,9 @@ Reader    | Kiwix Windows                        | Kiwix               | https:/
 Reader    | Kiwix Linux                          | Kiwix               | https://github.com/kiwix/kiwix-desktop     |                            |
 Reader    | Kiwix iOS                            | Kiwix               | https://github.com/kiwix/apple             |                            |
 Reader    | Kiwix macOS                          | Kiwix               | https://github.com/kiwix/apple             |                            |
-Reader    | Kiwix Chrome                         | Kiwix               | https://github.com/kiwix/kiwix-js          |                            |
-Reader    | Kiwix Edge                           | Kiwix               | https://github.com/kiwix/kiwix-js          |                            |
-Reader    | Kiwix Firefox                        | Kiwix               | https://github.com/kiwix/kiwix-js          |                            |
+Reader    | Kiwix JS                             | Kiwix               | https://github.com/kiwix/kiwix-js          |                            |
+Reader    | Kiwix JS                             | Kiwix               | https://github.com/kiwix/kiwix-js          |                            |
+Reader    | Kiwix JS                             | Kiwix               | https://github.com/kiwix/kiwix-js          |                            |
 
 ## Existing, not discussed yet ⚠️
 
