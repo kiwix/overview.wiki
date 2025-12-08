@@ -1,0 +1,1 @@
+We use ory.sh for central authentication of Kiwix users.
