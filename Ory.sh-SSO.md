@@ -175,7 +175,7 @@ SSO is the goal of having users sign once and then have access to all systems. W
 
 - when the access token or id token expires (after 1 hour), app (backend/frontend) detects it and frontend requests a new one with the refresh token it has stored ; it also gets a new refresh token
 - when the refresh token expires (after 720 hours, 30 days), user has to sign-in again ; this only happens if user stayed inactive for this duration, otherwise a new refresh token would have been received
-- when a user wants to login from a new application, the authentication server will check if he has an ongoing session ; this session is valid for 72h
+- when a user wants to sign-in from a new application, the authentication server will check if user has an ongoing session ; this session is valid for 72h
 
 ### What do we store in the user identity?
 
