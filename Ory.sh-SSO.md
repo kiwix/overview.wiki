@@ -185,7 +185,7 @@ User identity is configured with a minimalist schema:
 
 Users then have login media (password, backup codes, totp secret, ...).
 
-Ory does not guarantee the unicity of the `name`, so it is application responsibility to do the necessary on that (typically refuse to create a new user with the same `name` than an already existing user).
+Ory does not guarantee the unicity of the `name`, so it is application responsibility to do the necessary on that (typically refuse to create a new user with the same `name` than an already existing user, asking user to choose a different name).
 
 ### How application should handle users
 
