@@ -6,7 +6,7 @@ The authentication flow occurs in the following order:
 
 - The frontend generates the PKCE following paramters
   - `code_verifier`: 32-byte random value, base64 URL encoded
-  - `code_challenge`: SHA-256 has of verifier, base64 URL encoded
+  - `code_challenge`: SHA-256 hash of `code_verifier`, base64 URL encoded
   - `state`: 32-byte random value for CSRF protection.
 
 - The frontend stores the `code_verifier` and `state` in session storage and redirects the user to the authorization URL with the following
@@ -69,13 +69,15 @@ The authentication flow occurs in the following order:
      }
   ```
 
-- The frontend makes requests to the backend endpoints using the `id_token` to verify the user's identity.
-  The backend is configured with the JWKS URI and client ID and verifes the identity of the user. In addition to verifying the identitiy,
-  the backend ensures that the following keys exist in the decoded token:
-  `exp`, `iss`, `iat`, `sub`, `name`, `amr` and `aud`. The `amr` value is a list of the methods used to authenticate the user. As per the
-  [Ory docs](https://www.ory.com/docs/kratos/mfa/overview#authenticator-assurance-level-aal), `password`, `code` and `oidc` are categorized as first
-  methods of login while `totp`, `webauthn` and `lookup_secret` are second authentication methods. With this information, we can ensure that users
-  have two levels of authentication.
+- The frontend makes requests to the backend endpoints using the `id_token` to transfer the user's identity.
+  - The backend is configured with the JWKS URI (https://login.kiwix.org/.well-known/jwks.json), Kiwix issuer ([login.kiwix.org](https://login.kiwix.org) and client ID. 
+  - The backend verifies the validity of `id_token`: signature matching JWKS URI keys, issuer matching Kiwix issuer, audience matching client ID.
+  -The backend also verifies that the following keys exist in the decoded token:
+  `exp`, `iss`, `iat`, `sub`, `name`, `amr` and `aud`. 
+  - The `amr` value is a list of the methods used to authenticate the user. As per the
+  [Ory docs](https://www.ory.com/docs/kratos/mfa/overview#authenticator-assurance-level-aal), `password`, `code` and `oidc` are categorized as first methods of login while `totp`, `webauthn` and `lookup_secret` are second authentication methods. 
+  - The backend hence ensures that users has authenticated with two levels of authentication (at least one first level and one second level values present in the `amr`. 
+  - This is necessary because while Ory can only enforce that when two factors are set on a given identity, then user  has to use both to login. But Ory has no mechanism to enforce that all users have two factors configured.
 
   ```py
   amr = set(decoded_token.get("amr", []))
@@ -90,9 +92,9 @@ The authentication flow occurs in the following order:
     )
   ```
 
-  If verification is successful, the backend can send details about the user.
+  If verification is successful, the backend can consider the id_token represent a valid user and uses the `sub` value to match user identity on its internal list of users, get corresponding rights and reply according to user request.
 
-- The frotend stores the `id_token` and optionally the `access_token` in local storage.
+- The frontend stores the `id_token` (and optionally the `access_token`) in local storage.
 
 ## Token Refresh Flow
 
@@ -131,7 +133,7 @@ An attacker who intercepts the authorization code cannot use it without the veri
 
 ### Why do we use refresh tokens instead of silent iframe renewal?
 
-For security reasons, it is strongly discouraged to authenticate in iframes. As a consequence, Ory has implemented HTTP headers
+For security reasons, it is strongly discouraged to authenticate in iframes. It is also fragile due to recent changes around handling of third-party cookies by browsers. As a consequence, Ory has implemented HTTP headers
 (`X-Frame-Options: DENY` and (`Content-Security-Policy: frame-ancestors 'none'`) to indicate to browsers that iframes can't be
 used with the Ory Account Experience self-service user flows.
 
@@ -140,13 +142,14 @@ used with the Ory Account Experience self-service user flows.
 ### Why do we use the ID token for backend authentication?
 
 `id_token`s contain verified user identity from the trusted identity provider. This allows the backend to verify signature and authentication mechanisms without
-calling Ory Auth (which would require an API key). The `access_token` on it's own does not provide this information and only provides details and is not
-useful in the context where the backend defines it's own access privileges.
+calling Ory Auth (which would require an API key). The backend only needs to periodically refresh JWKS information which is then cached. The `access_token` on it's own does not provide any identity information and only provides details and is not
+useful in the context where the backend defines its own access privileges.
 
 ### Why do we store tokens in localStorage?
 
-Choosing to store tokens in local storage is a tradeoff between usability and XSS risk. However, Ory rotates refresh tokens, meaning they become invalid after the
-first use. Using httpOnly cookies would require backend session managemnt and interacting with the authorization server to validate the session.
+Choosing to store tokens in local storage is a tradeoff between usability and XSS risk. In addition, Ory rotates refresh tokens, meaning they become invalid after the first use, minimizing of refresh token theft. Ory also detects invalidated refresh token reuse and then invalidates all users access and refresh token, stopping any potentially ongoing attack. 
+
+Using httpOnly cookies could be an alternative but it would require backend session management (an operational pain to keep it alive across app restarts) and interacting with the authorization server to validate the session (a risk in term of availability).
 
 **References**: [Refresh token rotation and security protections](https://www.ory.com/docs/oauth2-oidc/refresh-token-grant#refresh-token-rotation-and-security-protections)
 
@@ -154,6 +157,6 @@ first use. Using httpOnly cookies would require backend session managemnt and in
 
 Our applications require the `opendid`, `offline_access` and `profile` scopes to function properly. Letting a user unselect any of this means we need to check that
 these required properties and explain to the user. Consent screens are not important in our scenario as the identity provider and resource provider are the same and
-there is no real transfer of information.
+there is no real transfer of information (what we call first-party scenario where resource server and authentication server are managed by the same party).
 
 **References**: [Should we bypass consent screen?](https://github.com/kiwix/overview/issues/141)
