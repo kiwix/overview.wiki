@@ -160,3 +160,39 @@ these required properties and explain to the user. Consent screens are not impor
 there is no real transfer of information (what we call first-party scenario where resource server and authentication server are managed by the same party).
 
 **References**: [Should we bypass consent screen?](https://github.com/kiwix/overview/issues/141)
+
+### Do we use opaque or JWT tokens?
+
+Opaque access tokens are safer because they can't be decoded without the authentication server. They however pose significant availability issue (if authentication server is unavailable, no ones has access anymore), performance issue (latency to decode opaque token) and security issue (to ensure they stay opaque, authentication server needs to authenticate who wants to decode the opaque token and this is done with an API key ; currently at Ory API key are not scoped in terms of permissions, so backends needing to decode opaque token would all have full access on Ory). These issues could only be slightly reduced by caching decoded token result in the backend.
+
+JWT tokens have hence been preferred, we are not a bank and we do not need to store many PII in the token.
+
+### How this implementation achieve SSO?
+
+SSO is the goal of having users sign once and then have access to all systems. With this implementation, every time the user is asked for authentication, the server will first detect if user has an ongoing valid session. If so, response is automatically sent back to the frontend without asking user to log in again.
+
+### What expires when?
+
+- when the access token or id token expires (after 1 hour), app (backend/frontend) detects it and frontend requests a new one with the refresh token it has stored ; it also gets a new refresh token
+- when the refresh token expires (after 720 hours, 30 days), user has to sign-in again ; this only happens if user stayed inactive for this duration, otherwise a new refresh token would have been received
+- when a user wants to login from a new application, the authentication server will check if he has an ongoing session ; this session is valid for 72h
+
+### What do we store in the user identity?
+
+User identity is configured with a minimalist schema:
+- `email` (used a login)
+- `name` (display name)
+
+Users then have login media (password, backup codes, totp secret, ...).
+
+Ory does not guarantee the unicity of the `name`, so it is application responsibility to do the necessary on that.
+
+### How application should handle users
+
+Applications need to continue maintaining a list of users with following properties:
+- Internal ID: immutable ID for a given user ; used only by "machines"
+- IDP ID / `sub`: could be updated should a given user need to change ID at Ory level, or if we change IdP at a later stage
+- Display name: to be updated whenever user logs in, used for "display" to regular users
+- For now, roles and/or permissions
+
+Any DB field recording a user should do so with the internal ID (e.g. history records, object owner, ...). All other user fields are mutable and would not ensure database consistency in the long run.
