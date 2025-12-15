@@ -1,1 +1,159 @@
 We use ory.sh for central authentication of Kiwix users.
+
+## Authentication Flow
+
+The authentication flow occurs in the following order:
+
+- The frontend generates the PKCE following paramters
+  - `code_verifier`: 32-byte random value, base64 URL encoded
+  - `code_challenge`: SHA-256 has of verifier, base64 URL encoded
+  - `state`: 32-byte random value for CSRF protection.
+
+- The frontend stores the `code_verifier` and `state` in session storage and redirects the user to the authorization URL with the following
+  query parameters:
+  - `client_id`: Application client ID
+  - `response_type`: `code`
+  - `redirect_url`: callback redirect URL (typically the frontend view that handles the response from the authorization server)
+  - `code_challenge`: code generated in previous step
+  - `state`: state generated in previous step
+  - `scope`: `openid profile offline_acess`. The `openid` scope is required for getting the `id_token` from the authorization server. The `profile`
+    scope is required to get basic information about the user and the `offline_access` is required to get a refresh token so the application
+    can renew the user's access token.
+
+    ```javascript
+    const params = new URLSearchParams({
+      client_id: // client_id,
+      response_type: "code",
+      redirect_uri: // callback url,
+      state: state,
+      code_challenge: codeChallenge,
+      code_challenge_method: "S256",
+      scope: "openid profile offline_access",
+    });
+
+    const authUrl = `${authorizationUrl}?${params.toString()}`;
+    window.location.href = authUrl;
+    ```
+
+- The authorization server after authenticating the user redirects back to the redirect url with the following query parameters based on success/failure:
+  - `code`: authorization code
+  - `state`: same state application generated in first step
+  - `error`: Error code
+  - `error_description`: Human readable error
+
+- On authentication sucess, the frontend validates the callback by:
+  - retrieving the PKCE parameters from sessionStorage
+  - validates `state` parameters matches stored value
+  - clears PKCE parameters from sessionStorage (single use)
+
+- The frontend makes a request to the authorization server to exchange `code` + `code_verifier` for tokens. The request is sent with content type
+  `application/x-www-form-urlencoded`
+
+  ```
+    grant_type=authorization_code
+   client_id={clientId}
+   code={authorizationCode}
+   redirect_uri={callbackUrl}
+   code_verifier={storedVerifier}
+  ```
+
+  and receives the following response on success:
+
+  ```
+    {
+       access_token: string,      // OAuth2 access token (grants user access to protected resources)
+       token_type: 'Bearer',
+       expires_in: number,         // seconds
+       refresh_token: string,      // For token renewal
+       id_token: string           // Proves user identity to the backend/client
+     }
+  ```
+
+- The frontend makes requests to the backend endpoints using the `id_token` to verify the user's identity.
+  The backend is configured with the JWKS URI and client ID and verifes the identity of the user. In addition to verifying the identitiy,
+  the backend ensures that the following keys exist in the decoded token:
+  `exp`, `iss`, `iat`, `sub`, `name`, `amr` and `aud`. The `amr` value is a list of the methods used to authenticate the user. As per the
+  [Ory docs](https://www.ory.com/docs/kratos/mfa/overview#authenticator-assurance-level-aal), `password`, `code` and `oidc` are categorized as first
+  methods of login while `totp`, `webauthn` and `lookup_secret` are second authentication methods. With this information, we can ensure that users
+  have two levels of authentication.
+
+  ```py
+  amr = set(decoded_token.get("amr", []))
+  if not (
+    {"password", "oidc", "code"} & amr
+    and {"webauthn", "lookup_secrets", "totp"} & amr
+  ):
+    raise ValueError(
+        "2FA authentication is mandatory but it looks like you only "
+        "have one setup on Ory. Please, configure a second one on Ory at "
+        "https://login.kiwix.org/settings"
+    )
+  ```
+
+  If verification is successful, the backend can send details about the user.
+
+- The frotend stores the `id_token` and optionally the `access_token` in local storage.
+
+## Token Refresh Flow
+
+- The frontend makes a request to the authorization server with content type `application/x-www-form-urlencoded`.
+
+  ```
+  grant_type=refresh_token
+  client_id={clientId}
+  refresh_token={storedRefreshToken}
+  ```
+
+  The response is of the same structure as in the authentication flow
+
+## Logout Flow
+
+- The frontend makes a request to the authorization server with content type `application/x-www-form-urlencoded`.
+  ```
+   client_id={clientId}
+   token={access_token}
+  ```
+
+## FAQ
+
+### Why do we use PKCE (Proof Key for Code Exchange)?
+
+PKCE protects against authorization code interception attacks, which are especially relevant for:
+
+1. **Public clients** (browser-based SPAs): We can't securely store a client secret in the frontend
+2. **Mobile app threats**: While we're a web app, PKCE is now OAuth2 best practice for all clients
+3. **CSRF protection layer**: Combined with state parameter, provides defense in depth
+
+The code verifier is generated client-side, hashed to create the challenge, and only the verifier can be used to exchange the code.
+An attacker who intercepts the authorization code cannot use it without the verifier.
+
+**References**: [RFC 7636](https://datatracker.ietf.org/doc/html/rfc7636), OAuth2 Security Best Current Practice
+
+### Why do we use refresh tokens instead of silent iframe renewal?
+
+For security reasons, it is strongly discouraged to authenticate in iframes. As a consequence, Ory has implemented HTTP headers
+(`X-Frame-Options: DENY` and (`Content-Security-Policy: frame-ancestors 'none'`) to indicate to browsers that iframes can't be
+used with the Ory Account Experience self-service user flows.
+
+**References**: [Troubleshoot iframe related issues](https://www.ory.com/docs/troubleshooting/iframes)
+
+### Why do we use the ID token for backend authentication?
+
+`id_token`s contain verified user identity from the trusted identity provider. This allows the backend to verify signature and authentication mechanisms without
+calling Ory Auth (which would require an API key). The `access_token` on it's own does not provide this information and only provides details and is not
+useful in the context where the backend defines it's own access privileges.
+
+### Why do we store tokens in localStorage?
+
+Choosing to store tokens in local storage is a tradeoff between usability and XSS risk. However, Ory rotates refresh tokens, meaning they become invalid after the
+first use. Using httpOnly cookies would require backend session managemnt and interacting with the authorization server to validate the session.
+
+**References**: [Refresh token rotation and security protections](https://www.ory.com/docs/oauth2-oidc/refresh-token-grant#refresh-token-rotation-and-security-protections)
+
+### Why do we bypass the consent screen?
+
+Our applications require the `opendid`, `offline_access` and `profile` scopes to function properly. Letting a user unselect any of this means we need to check that
+these required properties and explain to the user. Consent screens are not important in our scenario as the identity provider and resource provider are the same and
+there is no real transfer of information.
+
+**References**: [Should we bypass consent screen?](https://github.com/kiwix/overview/issues/141)
