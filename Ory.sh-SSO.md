@@ -1,6 +1,68 @@
-We use ory.sh for central authentication of Kiwix users.
+We use ory.sh for central authentication of Kiwix users on Kiwix/openZIM applications (Zimfarm, CMS, WP1, ...).
 
-## Authentication Flow
+## Session-Based Login vs Full OIDC
+
+Ory proposes both session-based login and full OIDC. Our situation is a bit special because it is what we call a first-party (see FAQ below). For a first-party scenario, even with multiple apps across multiple domains, **self-service session-based login with JWT exchange** is the better choice. This approach gives us the simplicity of session management for our main authentication flow while providing JWTs for inter-service communication (especially controlling access to APIs). Full OIDC is designed for third-party integrations and adds unnecessary complexity since we control all the applications.
+
+| Aspect | Session + JWT Exchange | Full OIDC |
+|--------|------------------------|-----------|
+| **Complexity** | Lower - direct session checks + token generation | Higher - full OAuth2 flows, token endpoints, refresh logic |
+| **First-party fit** | Excellent - optimized for trusted apps | Overkill - designed for third-party scenarios |
+| **Cross-domain** | Works well with JWT exchange for API calls | Works well but adds unnecessary redirect flows |
+| **Performance** | Faster - direct session validation | Slower - additional token validation/refresh |
+| **Security** | Strong - sessions are harder to steal than tokens | Strong - but introduces token storage risks |
+| **Flexibility** | Good for your use case | Better if you plan to onboard external apps later |
+| **Implementation** | Simpler integration code | More boilerplate (redirect URIs, state management) |
+
+Note that session-based login with JWT exchange can cohabit with OIDC on same Ory project.
+
+## General architecture
+
+We maintain two distinct projects at Ory:
+- login.kiwix.org: production login domain
+- login-dev.kiwix.org: development login domain
+
+Each project has a (different) `kiwix-jwk-xx` JSON Web Key configured. Key might be rotated at some point. Key is exposed in the `https://<login_domain>/.well-known/jwks.json` file.
+
+A `kiwix-tokenizer` tokenizer with identical configuration is configured is both project, configuring how session is transformed into a JWT.
+
+### Exchange session for JWT
+
+Each application frontend is expected to call (with a silent AJAX request) the `https://<login_domain>/sessions/whoami?tokenize_as=kiwix-tokenizer` endpoint to try get a JWT from session user might already have on `<login_domain>`.
+
+If user already has a session, JSON response will contain a `tokenized` field with the JWT:
+
+```
+{
+  // ...
+  "tokenized": "{the-jwt}"
+}
+```
+
+This JWT will then be passed to the API. It is short-lived (10 minutes) and will need to be regularly re-fetched.
+
+If user does not already has an active session, then a 401 will be returned.
+
+Frontend should decode retrieved JWT to record when it is going to expire (`exp` field) and renew it in due time (avoiding to call the backend with an expired token).
+
+### User acquires a new session
+
+If user has no active session on login domain, then application should redirect user to the login flow, specifying the URL it expects the user to return to: `https://<login_domain>/self-service/login/browser?return_to=<return_to_url>`. 
+
+The `<return_to_url>` could be "anywhere" but it must have been whitelisted in Ory project configuration, with exact match (no wildcard possible).
+
+Since session could expire at any moment, frontend should keep the information that user was logged-in to automatically redirect him as soon as session has expired (e.g. with a popup saying "your session has expired, do you want to log in again?").
+
+### Backend validates JWT
+
+- The backend is configured with the JWKS URI (https://<login-domain>/.well-known/jwks.json), expected issuer (`<login_domain>`) and audience (random UUID per login domain) 
+- The backend verifies the validity of the JWT: signature matching one JWKS URI key, issuer and audience matching expected values.
+- The backend also verifies that the following keys exist in the decoded token: `exp`, `iss`, `iat`, `sub`, `name`, `aal` and `aud` and is still valid (`iat` and `exp` are "within-range")
+- The `aal` value is either `aal1` or `aal2` depending on how many factor the user logged-in with (see
+  [Ory docs](https://www.ory.com/docs/kratos/mfa/overview#authenticator-assurance-level-aal). With this, depending on its needs, the backend can ensure that users has authenticated with two levels of authentication.
+- If verification is successful, the backend can consider the JWT represent a valid user and uses the `sub` value to match user identity on its internal list of users, get corresponding rights and reply according to user request.
+
+## OIDC Authentication Flow
 
 The authentication flow occurs in the following order:
 
@@ -117,6 +179,10 @@ The authentication flow occurs in the following order:
   ```
 
 ## FAQ
+
+### First-party vs third-party
+
+First-party scenario means all applications are owned, controlled, and operated by the same organization (Kiwix/openZIM), allowing for deep integration and shared trust between services—like Google's suite of apps (Gmail, Drive, Calendar) all trusting each other. Third-party scenario involves external applications or services owned by different organizations that need to access your users' data, requiring stricter isolation and formal authorization flows—like when you "Sign in with Google" to Spotify or grant Dropbox access to your Facebook photos.
 
 ### Why do we use PKCE (Proof Key for Code Exchange)?
 
