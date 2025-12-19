@@ -2,7 +2,9 @@ We use ory.sh for central authentication of Kiwix users on Kiwix/openZIM applica
 
 ## Session-Based Login vs Full OIDC
 
-Ory proposes both session-based login and full OIDC. Our situation is a bit special because it is what we call a first-party (see FAQ below). For a first-party scenario, even with multiple apps across multiple domains, **self-service session-based login with JWT exchange** is the better choice. This approach gives us the simplicity of session management for our main authentication flow while providing JWTs for inter-service communication (especially controlling access to APIs). Full OIDC is designed for third-party integrations and adds unnecessary complexity since we control all the applications.
+Ory proposes both session-based login and full OIDC. 
+
+Our situation is a bit special because it is what we call a first-party (see FAQ below). For a first-party scenario, even with multiple apps across multiple domains, **self-service session-based login with JWT exchange** is the better choice. This approach gives us the simplicity of session management for our main authentication flow while providing JWTs for inter-service communication (especially controlling access to APIs). Full OIDC is designed for third-party integrations and adds unnecessary complexity since we control all the applications.
 
 | Aspect | Session + JWT Exchange | Full OIDC |
 |--------|------------------------|-----------|
@@ -14,7 +16,7 @@ Ory proposes both session-based login and full OIDC. Our situation is a bit spec
 | **Flexibility** | Good for your use case | Better if you plan to onboard external apps later |
 | **Implementation** | Simpler integration code | More boilerplate (redirect URIs, state management) |
 
-Note that session-based login with JWT exchange can cohabit with OIDC on same Ory project.
+We hence recommend to use the **self-service session-based login with JWT exchange**, but OIDC is also possible, up to the application owner to decide.
 
 ## General architecture
 
@@ -22,7 +24,9 @@ We maintain two distinct projects at Ory:
 - login.kiwix.org: production login domain
 - login-dev.kiwix.org: development login domain
 
-Each project has a (different) `kiwix-jwk-xx` JSON Web Key configured. Key might be rotated at some point. Key is exposed in the `https://<login_domain>/.well-known/jwks.json` file.
+## Self-service session-based login with JWT exchange
+
+Each Ory project has a (different) `kiwix-jwk-xx` JSON Web Key configured. Key might be rotated at some point. Key is exposed in the `https://<login_domain>/.well-known/jwks.json` file.
 
 A `kiwix-tokenizer` tokenizer with identical configuration is configured is both project, configuring how session is transformed into a JWT.
 
@@ -49,7 +53,7 @@ Frontend should decode retrieved JWT to record when it is going to expire (`exp`
 
 If user has no active session on login domain, then application should redirect user to the login flow, specifying the URL it expects the user to return to: `https://<login_domain>/self-service/login/browser?return_to=<return_to_url>`. 
 
-The `<return_to_url>` could be "anywhere" but it must have been whitelisted in Ory project configuration, with exact match (no wildcard possible).
+The `<return_to_url>` could be "anywhere" but it must have been whitelisted in Ory project configuration, with exact match (no wildcard possible). This is mandatory to avoid CSRF attacks.
 
 Since session could expire at any moment, frontend should keep the information that user was logged-in to automatically redirect him as soon as session has expired (e.g. with a popup saying "your session has expired, do you want to log in again?").
 
@@ -62,7 +66,9 @@ Since session could expire at any moment, frontend should keep the information t
   [Ory docs](https://www.ory.com/docs/kratos/mfa/overview#authenticator-assurance-level-aal). With this, depending on its needs, the backend can ensure that users has authenticated with two levels of authentication.
 - If verification is successful, the backend can consider the JWT represent a valid user and uses the `sub` value to match user identity on its internal list of users, get corresponding rights and reply according to user request.
 
-## OIDC Authentication Flow
+## OIDC
+
+### Authentication Flow
 
 The authentication flow occurs in the following order:
 
@@ -158,7 +164,7 @@ The authentication flow occurs in the following order:
 
 - The frontend stores the `id_token` (and optionally the `access_token`) in local storage.
 
-## Token Refresh Flow
+### Token Refresh Flow
 
 - The frontend makes a request to the authorization server with content type `application/x-www-form-urlencoded`.
 
@@ -170,7 +176,7 @@ The authentication flow occurs in the following order:
 
   The response is of the same structure as in the authentication flow
 
-## Logout Flow
+### Logout Flow
 
 - The frontend makes a request to the authorization server with content type `application/x-www-form-urlencoded`.
   ```
