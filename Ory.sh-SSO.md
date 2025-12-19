@@ -74,6 +74,12 @@ Since session could expire at any moment, frontend should keep the information t
   [Ory docs](https://www.ory.com/docs/kratos/mfa/overview#authenticator-assurance-level-aal). With this, depending on its needs, the backend can ensure that users has authenticated with two levels of authentication.
 - If verification is successful, the backend can consider the JWT represent a valid user and uses the `sub` value to match user identity on its internal list of users, get corresponding rights and reply according to user request.
 
+### Force session refresh
+
+It is possible to force session refresh, typically when the user wanna attempt a "risky" operation and we wanna be sure the "real" user is still behind his keyboard.
+
+[Forcing session refresh](https://www.ory.com/docs/kratos/session-management/refresh-extend-sessions#forcing-session-refresh)
+
 ## OIDC
 
 ### Authentication Flow
