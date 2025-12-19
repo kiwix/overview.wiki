@@ -20,9 +20,14 @@ We hence recommend to use the **self-service session-based login with JWT exchan
 
 ## General architecture
 
-We maintain two distinct projects at Ory:
-- login.kiwix.org: production login domain
-- login-dev.kiwix.org: development login domain
+We maintain two distinct projects at Ory, under a single `Kiwix` workspace (workspace ID `293adca5-c4d2-4221-b99d-e01a8c46c9e4`):
+- Kiwix Prod, associated with login.kiwix.org domain: production login domain (to be created)
+- Kiwix Dev, associated with login-dev.kiwix.org: development login domain (project ID `de1f0537-d9da-42df-bb31-db500c852777`, slug `tender-wiles-i8ance55ra`)
+
+### Configuration
+
+- Project storage: European Union
+- 
 
 ## Self-service session-based login with JWT exchange
 
