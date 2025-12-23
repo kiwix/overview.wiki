@@ -73,7 +73,7 @@ JWKS_B64_ENCODED=$(cat es256.jwks.json | base64 -w 0)
 
 - erase JSON file safely (`shred -vfz -n 10 es256.jwks.json` on Linux, `rm -P es256.jwks.json` on MacOS, ...)
 
-- create the `claims.jsonnet` file with following content (use random UUID for audience and report in table below):
+- create the `claims.jsonnet` file with following content (use random UUID for audience and report in table below ; only few claims are mapped because other ones are automatically mapped / set):
 ```
 local claims = std.extVar('claims');
 local session = std.extVar('session');
