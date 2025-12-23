@@ -31,6 +31,69 @@ We maintain two distinct projects at Ory, under a single `Kiwix` workspace (work
 - OAuth2:
   - Token strategies:
     - Access Token Strategy: JWT
+- User Management:
+  - Identity schema: create new schema below and select as default
+
+```
+{
+  "$id": "https://schemas.ory.sh/presets/kratos/identity.username.schema.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Kiwix Email and Display Name",
+  "type": "object",
+  "properties": {
+    "traits": {
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "title": "E-Mail",
+          "ory.sh/kratos": {
+            "credentials": {
+              "password": {
+                "identifier": true
+              },
+              "webauthn": {
+                "identifier": true
+              },
+              "totp": {
+                "account_name": true
+              },
+              "code": {
+                "identifier": true,
+                "via": "email"
+              },
+              "passkey": {
+                "display_name": true
+              }
+            },
+            "recovery": {
+              "via": "email"
+            },
+            "verification": {
+              "via": "email"
+            },
+            "organizations": {
+              "matcher": "email_domain"
+            }
+          },
+          "maxLength": 320
+        },
+        "name": {
+          "type": "string",
+          "title": "Display Name",
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "email",
+        "name"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
+```
 
 ## Self-service session-based login with JWT exchange
 
