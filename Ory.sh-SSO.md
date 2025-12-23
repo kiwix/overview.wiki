@@ -38,8 +38,9 @@ We maintain two distinct projects at Ory, under a single `Kiwix` workspace (work
   - General
     - Enable sign in after registration: Disable
     - Enable login hints: Disable
+  - Passwordless Login:
+    - Passkeys: Enable
   - Two-factor auth
-    - One-Time Codes: Enable
     - TOTP: Enable
     - WebAuthN: Enable
     - Lookup Secrets: Enable
