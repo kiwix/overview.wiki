@@ -1,23 +1,5 @@
 We use ory.sh for central authentication of Kiwix users on Kiwix/openZIM applications (Zimfarm, CMS, WP1, ...).
 
-## Session-Based Login vs Full OIDC
-
-Ory proposes both session-based login and full OIDC. 
-
-Our situation is a bit special because it is what we call a first-party (see FAQ below). For a first-party scenario, even with multiple apps across multiple domains, **self-service session-based login with JWT exchange** is the better choice. This approach gives us the simplicity of session management for our main authentication flow while providing JWTs for inter-service communication (especially controlling access to APIs). Full OIDC is designed for third-party integrations and adds unnecessary complexity since we control all the applications.
-
-| Aspect | Session + JWT Exchange | Full OIDC |
-|--------|------------------------|-----------|
-| **Complexity** | Lower - direct session checks + token generation | Higher - full OAuth2 flows, token endpoints, refresh logic |
-| **First-party fit** | Excellent - optimized for trusted apps | Overkill - designed for third-party scenarios |
-| **Cross-domain** | Works well with JWT exchange for API calls | Works well but adds unnecessary redirect flows |
-| **Performance** | Faster - direct session validation | Slower - additional token validation/refresh |
-| **Security** | Strong - sessions are harder to steal than tokens | Strong - but introduces token storage risks |
-| **Flexibility** | Good for your use case | Better if you plan to onboard external apps later |
-| **Implementation** | Simpler integration code | More boilerplate (redirect URIs, state management) |
-
-We hence recommend to use the **self-service session-based login with JWT exchange**, but OIDC is also possible, up to the application owner to decide.
-
 ## General architecture
 
 We maintain two distinct projects at Ory, under a single `Kiwix` workspace (workspace ID `293adca5-c4d2-4221-b99d-e01a8c46c9e4`):
@@ -227,6 +209,24 @@ SELECT username, email, password_hash FROM "user" WHERE role != 'worker' AND use
 [Ory documentation on identities imports](https://www.ory.com/docs/kratos/manage-identities/import-user-accounts-identities)
 
 Beware that development and staging have strict rate limits: [Ory documentation on rate limiting](https://www.ory.com/docs/guides/rate-limits)
+
+## Session-Based Login vs Full OIDC
+
+Ory proposes both session-based login and full OIDC. 
+
+Our situation is a bit special because it is what we call a first-party (see FAQ below). For a first-party scenario, even with multiple apps across multiple domains, **self-service session-based login with JWT exchange** is the better choice. This approach gives us the simplicity of session management for our main authentication flow while providing JWTs for inter-service communication (especially controlling access to APIs). Full OIDC is designed for third-party integrations and adds unnecessary complexity since we control all the applications.
+
+| Aspect | Session + JWT Exchange | Full OIDC |
+|--------|------------------------|-----------|
+| **Complexity** | Lower - direct session checks + token generation | Higher - full OAuth2 flows, token endpoints, refresh logic |
+| **First-party fit** | Excellent - optimized for trusted apps | Overkill - designed for third-party scenarios |
+| **Cross-domain** | Works well with JWT exchange for API calls | Works well but adds unnecessary redirect flows |
+| **Performance** | Faster - direct session validation | Slower - additional token validation/refresh |
+| **Security** | Strong - sessions are harder to steal than tokens | Strong - but introduces token storage risks |
+| **Flexibility** | Good for your use case | Better if you plan to onboard external apps later |
+| **Implementation** | Simpler integration code | More boilerplate (redirect URIs, state management) |
+
+We hence recommend to use the **self-service session-based login with JWT exchange**, but OIDC is also possible, up to the application owner to decide.
 
 ## Self-service session-based login with JWT exchange
 
