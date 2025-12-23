@@ -34,6 +34,24 @@ We maintain two distinct projects at Ory, under a single `Kiwix` workspace (work
 - User Management:
   - Identity schema: select `Kiwix Email and Display Name` as default, ID `78687e934297f78b5d8f70e3b164b63e6bf7cb457259821b419cc93ea14d0d8d135a2ab0d188b805b53a2fa35a3b07e44b93e2d508cb3ef2bbab4930913116be`
   - Import identities from Zimfarm
+- Branding:
+  - Browser redirects:
+    - Global redirects:
+      - Allowed URLs, add:
+        - Prod: `https://farm.openzim.org/`
+        - Staging and Dev **ONLY**: 
+          - Uche: `https://lamb-arriving-partially.ngrok-free.app/`
+          - Benoît: `https://mollie-bursate-signe.ngrok-free.dev/`
+- OAuth:
+  - Create a new client
+  - Kind: Mobile or Single Page Application
+  - Client name: `Kiwix SPAs`
+  - Scope: `openid profile offline_access`
+  - Redirect URIs:
+    - Prod: `https://farm.openzim.org`
+    - Staging and Dev **ONLY**: 
+      - Uche: `https://lamb-arriving-partially.ngrok-free.app/oauth/callback`
+      - Benoît: `https://mollie-bursate-signe.ngrok-free.dev/oauth/callback`
 
 ### Identity schema
 
