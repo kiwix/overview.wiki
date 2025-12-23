@@ -52,6 +52,84 @@ We maintain two distinct projects at Ory, under a single `Kiwix` workspace (work
     - Staging and Dev **ONLY**: 
       - Uche: `https://lamb-arriving-partially.ngrok-free.app/oauth/callback`
       - Benoît: `https://mollie-bursate-signe.ngrok-free.dev/oauth/callback`
+- Configure session login with JWT exchange (see below)
+
+
+### Configure session login with JWT exchange
+
+
+- Install [Ory CLI](https://github.com/ory/cli) on a trusted machine
+
+- Create a Json Web Key (caution, resulting file contains the private key):
+
+```
+ory create jwk kiwix-jwk --alg ES256 --project <project_id> --format json-pretty > es256.jwks.json
+```
+
+- Encode it as base64:
+```
+JWKS_B64_ENCODED=$(cat es256.jwks.json | base64 -w 0)
+```
+
+- erase JSON file safely (`shred -vfz -n 10 es256.jwks.json` on Linux, `rm -P es256.jwks.json` on MacOS, ...)
+
+- create the `claims.jsonnet` file with following content:
+```
+local claims = std.extVar('claims');
+local session = std.extVar('session');
+
+{
+  claims: {
+    aal: session.authenticator_assurance_level,
+    name: session.identity.traits.name,
+    aud: ["309693e7-ad5e-4379-bf93-ba89314230fd"]
+  }
+}
+```
+
+- export the claim file base64-encoded:
+
+```
+JSONNET_B64_ENCODED=$(cat claims.jsonnet | base64 -w 0)
+```
+
+- update project config to create tokenizer for exchange of session into JWT:
+
+```
+ory patch identity-config --project <project_id> --add '/session/whoami/tokenizer/templates/kiwix-tokenizer={"jwks_url":"base64://'$JWKS_B64_ENCODED'","claims_mapper_url":"base64://'$JSONNET_B64_ENCODED'","ttl":"10m"}' --format yaml
+```
+
+- cleanup
+
+```
+unset JWKS_B64_ENCODED
+unset JSONNET_B64_ENCODED
+```
+
+- export JWK into well-know URL (could be done from UI as well in OAuth2 - OpenID Connect - JWKS Configuration)
+
+```
+ory patch oauth2-config --project <project_id> --add '/webfinger/jwks/broadcast_keys/-="kiwix-jwk"'
+```
+
+#### Should you need to clean this:
+
+- Get key Index:
+
+```
+ory get oauth2-config --project <project_id> --format json | jq '.webfinger.jwks.broadcast_keys'
+```
+
+- Remove By Key Index (where <index> is 0, 1, retrieved from previous query):
+
+```
+ory patch oauth2-config --project <project_id> --remove '/webfinger/jwks/broadcast_keys/<index>' --format yaml
+```
+
+- Remove tokenizer:
+```
+ory patch identity-config --project <project_id> --remove '/session/whoami/tokenizer/templates/kiwix-tokenizer --format yaml
+```
 
 ### Identity schema
 
