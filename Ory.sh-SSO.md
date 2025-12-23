@@ -47,7 +47,13 @@ We maintain following projects at Ory, under a single `Kiwix` workspace (workspa
       - Uche: `https://lamb-arriving-partially.ngrok-free.app/oauth/callback`
       - Benoît: `https://mollie-bursate-signe.ngrok-free.dev/oauth/callback`
 - Configure session login with JWT exchange (see below)
+- Enable CORS for public endpoints:
 
+```
+ory patch project --project <project_id>  \
+  --replace '/cors_public/enabled=true' \
+  --replace '/cors_public/origins=["https://lamb-arriving-partially.ngrok-free.app","https://mollie-bursate-signe.ngrok-free.dev"]'
+```
 
 ### Configure session login with JWT exchange
 
