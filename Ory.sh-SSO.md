@@ -26,6 +26,10 @@ We maintain following projects at Ory, under a single `Kiwix` workspace (workspa
     - TOTP: Enable
     - WebAuthN: Enable
     - Lookup Secrets: Enable
+  - Sessions:
+    - Session cookie settings:
+      - Persist sessions: Enable
+      - Same Site: None 
   - Account verification
     - Require verified address for login: Enable
 - Branding:
