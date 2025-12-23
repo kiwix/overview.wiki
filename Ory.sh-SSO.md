@@ -33,6 +33,7 @@ We maintain two distinct projects at Ory, under a single `Kiwix` workspace (work
     - Access Token Strategy: JWT
 - User Management:
   - Identity schema: select `Kiwix Email and Display Name` as default, ID `78687e934297f78b5d8f70e3b164b63e6bf7cb457259821b419cc93ea14d0d8d135a2ab0d188b805b53a2fa35a3b07e44b93e2d508cb3ef2bbab4930913116be`
+  - Import identities from Zimfarm
 
 ### Identity schema
 
@@ -98,6 +99,22 @@ Identity schemas are shared at org level. For reference, this is the schema we'v
   }
 }
 ```
+
+### Import identities from Zimfarm
+
+Ory is capable to import hashed passwords with API
+
+You can use helper script at https://gist.github.com/benoit74/906b8c06163c29016fd28c808359c89c
+
+SQL Query used in Zimfarm
+
+```
+SELECT username, email, password_hash FROM "user" WHERE role != 'worker' AND username != 'stackwatcher' AND username != 'netdatabot' AND username != 'healthcheck' AND deleted = FALSE AND email IS NOT NULL
+```
+
+[Ory documentation on identities imports](https://www.ory.com/docs/kratos/manage-identities/import-user-accounts-identities)
+
+Beware that development and staging have strict rate limits: [Ory documentation on rate limiting](https://www.ory.com/docs/guides/rate-limits)
 
 ## Self-service session-based login with JWT exchange
 
