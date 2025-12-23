@@ -73,7 +73,7 @@ JWKS_B64_ENCODED=$(cat es256.jwks.json | base64 -w 0)
 
 - erase JSON file safely (`shred -vfz -n 10 es256.jwks.json` on Linux, `rm -P es256.jwks.json` on MacOS, ...)
 
-- create the `claims.jsonnet` file with following content:
+- create the `claims.jsonnet` file with following content (use random UUID for audience and report in table below):
 ```
 local claims = std.extVar('claims');
 local session = std.extVar('session');
@@ -82,10 +82,14 @@ local session = std.extVar('session');
   claims: {
     aal: session.authenticator_assurance_level,
     name: session.identity.traits.name,
-    aud: ["309693e7-ad5e-4379-bf93-ba89314230fd"]
+    aud: [<random_uuid>]
   }
 }
 ```
+
+|   Project     |   Audience                             |
+|---------------|----------------------------------------|
+| Kiwix Staging | `309693e7-ad5e-4379-bf93-ba89314230fd` |
 
 - export the claim file base64-encoded:
 
