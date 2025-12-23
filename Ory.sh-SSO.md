@@ -2,7 +2,7 @@ We use ory.sh for central authentication of Kiwix users on Kiwix/openZIM applica
 
 ## General architecture
 
-We maintain two distinct projects at Ory, under a single `Kiwix` workspace (workspace ID `293adca5-c4d2-4221-b99d-e01a8c46c9e4`):
+We maintain following projects at Ory, under a single `Kiwix` workspace (workspace ID `293adca5-c4d2-4221-b99d-e01a8c46c9e4`):
 - Kiwix Prod, associated with login.kiwix.org domain: production login domain (to be created)
 - Kiwix Staging, associated with login-staging.kiwix.org: staging login domain (project ID `de1f0537-d9da-42df-bb31-db500c852777`, slug `tender-wiles-i8ance55ra`), used whenever we wanna change prod configuration and want to check everything goes smoothly
 - Kiwix Dev (cannot use custom domain): dev login domain, used to experiment with new settings, etc ... typically disposed and recreated every now and then
