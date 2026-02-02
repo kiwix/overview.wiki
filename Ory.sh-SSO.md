@@ -242,7 +242,7 @@ We hence recommend to use the **self-service session-based login with JWT exchan
 
 Each Ory project has a (different) `kiwix-jwk-xx` JSON Web Key configured. Key might be rotated at some point. Key is exposed in the `https://<login_domain>/.well-known/jwks.json` file.
 
-A `kiwix-tokenizer` tokenizer with identical configuration is configured is both project, configuring how session is transformed into a JWT.
+A `kiwix-tokenizer` tokenizer with identical configuration is configured is both project, configuring how session is transformed into a JWT. In addition, session cookies are to be configured with `SameSite=None` and marked as `Secure` in order to allow authentication from different origins.
 
 ### Exchange session for JWT
 
