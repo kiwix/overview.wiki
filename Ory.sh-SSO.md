@@ -98,17 +98,18 @@ local session = std.extVar('session');
 
 {
   claims: {
+    iss: "<issuer>",
     aal: session.authenticator_assurance_level,
     name: session.identity.traits.name,
-    aud: [<random_uuid>]
+    aud: ["<random_uuid>"]
   }
 }
 ```
 
-|   Project        |   Audience                             |
-|------------------|----------------------------------------|
-| Kiwix Staging.   | `309693e7-ad5e-4379-bf93-ba89314230fd` |
-| Kiwix Production | `bada4130-5143-4524-a0bb-0d69671beee2` |
+|   Project        |   Audience (`<random_uuid>`)           |  Issuer (`issuer`)              |
+|------------------|----------------------------------------|---------------------------------|
+| Kiwix Staging.   | `309693e7-ad5e-4379-bf93-ba89314230fd` | https://login-staging.kiwix.org |
+| Kiwix Production | `bada4130-5143-4524-a0bb-0d69671beee2` | https://login.kiwix.org         |
 
 - export the claim file base64-encoded:
 
