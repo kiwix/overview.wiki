@@ -32,6 +32,11 @@ We maintain following projects at Ory, under a single `Kiwix` workspace (workspa
       - Same Site: None 
   - Account verification
     - Require verified address for login: Enable
+  - Email Configuration (only on staging and prod, need to create sending domain on Mailgun)
+    - Server type: SMTP Server
+    - Sender name: Kiwix Login (Staging)
+    - Sender address: login-staging@kiwix.org or login@kiwix.org
+    - Hostname, Port, Security Mode, Username, Password: use mailgun settings (Port is probably 587 and Security is StartTLS)
 - Branding:
   - Browser redirects:
     - Global redirects:
@@ -40,6 +45,13 @@ We maintain following projects at Ory, under a single `Kiwix` workspace (workspa
         - Staging and Dev **ONLY**: 
           - Uche: `https://lamb-arriving-partially.ngrok-free.app/`
           - Benoît: `https://mollie-bursate-signe.ngrok-free.dev/`
+  - Custom domain (only for prod and staging):
+   - Add domain:
+     - Domain: `login-staging.kiwix.org` or `login.kiwix.org`
+     - Cookie Domain: `login-staging.kiwix.org` or `login.kiwix.org` (do not use the root, no need to share these cookies everywhere on kiwix.org domains, we need CORS anyway)
+     - Enable CORS: True
+     - CORS Domains: `https://*.kiwix.org`, `https://*.openzim.org`
+     - And do not forget to add CNAME in Gandi
 - OAuth:
   - Create a new client
   - Kind: Mobile or Single Page Application
