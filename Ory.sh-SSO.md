@@ -3,9 +3,11 @@ We use ory.sh for central authentication of Kiwix users on Kiwix/openZIM applica
 ## General architecture
 
 We maintain following projects at Ory, under a single `Kiwix` workspace (workspace ID `293adca5-c4d2-4221-b99d-e01a8c46c9e4`):
-- Kiwix Prod, associated with login.kiwix.org domain: production login domain (to be created)
+- Kiwix Prod, associated with login.kiwix.org domain: production login domain (project ID `b9f15908-4900-4971-8d66-4cf532e936fe`, slug `romantic-montalcini-yqnfhdarqu`)
 - Kiwix Staging, associated with login-staging.kiwix.org: staging login domain (project ID `de1f0537-d9da-42df-bb31-db500c852777`, slug `tender-wiles-i8ance55ra`), used whenever we wanna change prod configuration and want to check everything goes smoothly
 - Kiwix Dev (cannot use custom domain): dev login domain, used to experiment with new settings, etc ... typically disposed and recreated every now and then
+
+Note the legacy Kiwix project ID was `a5c8ecae-3ead-4320-aaa1-e27bbfcafa38`
 
 ### Configuration
 
@@ -103,9 +105,10 @@ local session = std.extVar('session');
 }
 ```
 
-|   Project     |   Audience                             |
-|---------------|----------------------------------------|
-| Kiwix Staging | `309693e7-ad5e-4379-bf93-ba89314230fd` |
+|   Project        |   Audience                             |
+|------------------|----------------------------------------|
+| Kiwix Staging.   | `309693e7-ad5e-4379-bf93-ba89314230fd` |
+| Kiwix Production | `bada4130-5143-4524-a0bb-0d69671beee2` |
 
 - export the claim file base64-encoded:
 
