@@ -73,6 +73,8 @@ ory patch project --project <project_id>  \
   --replace '/cors_public/origins=["https://lamb-arriving-partially.ngrok-free.app","https://mollie-bursate-signe.ngrok-free.dev"]'
 ```
 
+NOTA: `/cors_public/origins` key is now an empty array on production project because it was sending twice the hostname in CORS header otherwise.
+
 ### Configure session login with JWT exchange
 
 
