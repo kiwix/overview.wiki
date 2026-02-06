@@ -24,9 +24,13 @@ Note the legacy Kiwix project ID was `a5c8ecae-3ead-4320-aaa1-e27bbfcafa38`
     - Enable login hints: Disable
   - Passwordless Login:
     - Passkeys: Enable
+      - Hostname: login.kiwix.org (or login-staging.kiwix.org)
+      - Origins: https://login.kiwix.org (or https://login-staging.kiwix.org)
   - Two-factor auth
     - TOTP: Enable
     - WebAuthN: Enable
+      - Hostname: login.kiwix.org (or login-staging.kiwix.org)
+      - Origins: https://login.kiwix.org (or https://login-staging.kiwix.org)
     - Lookup Secrets: Enable
   - Sessions:
     - Session cookie settings:
