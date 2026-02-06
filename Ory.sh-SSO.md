@@ -122,6 +122,7 @@ local session = std.extVar('session');
 |------------------|----------------------------------------|---------------------------------|
 | Kiwix Staging.   | `309693e7-ad5e-4379-bf93-ba89314230fd` | https://login-staging.kiwix.org |
 | Kiwix Production | `bada4130-5143-4524-a0bb-0d69671beee2` | https://login.kiwix.org         |
+| Kiwix Dev01.     | `4b13d2ad-18e7-46e2-8f66-739f2632f79d` | https://youthful-kilby-gjmhdbfds6.projects.oryapis.com |
 
 - export the claim file base64-encoded:
 
