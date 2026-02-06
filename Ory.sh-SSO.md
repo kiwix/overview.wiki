@@ -6,6 +6,7 @@ We maintain following projects at Ory, under a single `Kiwix` workspace (workspa
 - Kiwix Prod, associated with login.kiwix.org domain: production login domain (project ID `b9f15908-4900-4971-8d66-4cf532e936fe`, slug `romantic-montalcini-yqnfhdarqu`)
 - Kiwix Staging, associated with login-staging.kiwix.org: staging login domain (project ID `de1f0537-d9da-42df-bb31-db500c852777`, slug `tender-wiles-i8ance55ra`), used whenever we wanna change prod configuration and want to check everything goes smoothly
 - Kiwix Dev (cannot use custom domain): dev login domain, used to experiment with new settings, etc ... typically disposed and recreated every now and then
+  - `Dev01`: `c3337660-a10e-468c-958f-794f40b7dbb7`, `youthful-kilby-gjmhdbfds6`
 
 Note the legacy Kiwix project ID was `a5c8ecae-3ead-4320-aaa1-e27bbfcafa38`
 
