@@ -25,11 +25,14 @@ Note the legacy Kiwix project ID was `a5c8ecae-3ead-4320-aaa1-e27bbfcafa38`
     - Enable login hints: Disable
   - Passwordless Login:
     - Passkeys: Enable
-      - Hostname: login.kiwix.org (or login-staging.kiwix.org)
-      - Origins: https://login.kiwix.org (or https://login-staging.kiwix.org)
+      - Display Name: Kiwix (or Kiwix Staging or Kiwix Dev01, ...)
+      - Hostname: login.kiwix.org (or login-staging.kiwix.org, keep ory value for dev)
+      - Origins: https://login.kiwix.org (or https://login-staging.kiwix.org, keep ory value for dev)
   - Two-factor auth
     - TOTP: Enable
+      - Display Name: Kiwix (or Kiwix Staging or Kiwix Dev01, ...)
     - WebAuthN: Enable
+      - Display Name: Kiwix (or Kiwix Staging or Kiwix Dev01, ...)
       - Hostname: login.kiwix.org (or login-staging.kiwix.org)
       - Origins: https://login.kiwix.org (or https://login-staging.kiwix.org)
     - Lookup Secrets: Enable
@@ -45,6 +48,8 @@ Note the legacy Kiwix project ID was `a5c8ecae-3ead-4320-aaa1-e27bbfcafa38`
     - Sender address: login-staging@kiwix.org or login@kiwix.org
     - Hostname, Port, Security Mode, Username, Password: use mailgun settings (Port is probably 587 and Security is StartTLS)
 - Branding:
+  - Theming:
+    - Upload logo + favicon (use ones of another env typically)
   - Browser redirects:
     - Global redirects:
       - Allowed URLs, add:
