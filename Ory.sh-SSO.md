@@ -74,6 +74,13 @@ Note the legacy Kiwix project ID was `a5c8ecae-3ead-4320-aaa1-e27bbfcafa38`
     - Staging and Dev **ONLY**: 
       - Uche: `https://lamb-arriving-partially.ngrok-free.app/oauth/callback`
       - Benoît: `https://mollie-bursate-signe.ngrok-free.dev/oauth/callback`
+  - Create another new client (for Zimfarm API auth itself, so that it can contact the CMS)
+  - Kind: Machine to machine
+  - Client name: Zimfarm
+  - Redirect URIs: remove any
+  - In show advanced settings:
+    - Audience: copy-paste audience from table below
+  
 - Configure session login with JWT exchange (see below)
 - Enable CORS for public endpoints:
 
