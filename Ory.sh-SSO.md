@@ -3,8 +3,8 @@ We use ory.sh for central authentication of Kiwix users on Kiwix/openZIM applica
 ## General architecture
 
 We maintain following projects at Ory, under a single `Kiwix` workspace (workspace ID `293adca5-c4d2-4221-b99d-e01a8c46c9e4`):
-- Kiwix Prod, associated with login.kiwix.org domain: production login domain (project ID `b9f15908-4900-4971-8d66-4cf532e936fe`, slug `romantic-montalcini-yqnfhdarqu`)
-- Kiwix Staging, associated with login-staging.kiwix.org: staging login domain (project ID `de1f0537-d9da-42df-bb31-db500c852777`, slug `tender-wiles-i8ance55ra`), used whenever we wanna change prod configuration and want to check everything goes smoothly
+- Kiwix Prod, associated with ory.login.kiwix.org domain: production login domain (project ID `b9f15908-4900-4971-8d66-4cf532e936fe`, slug `romantic-montalcini-yqnfhdarqu`)
+- Kiwix Staging, associated with ory.login-staging.kiwix.org: staging login domain (project ID `de1f0537-d9da-42df-bb31-db500c852777`, slug `tender-wiles-i8ance55ra`), used whenever we wanna change prod configuration and want to check everything goes smoothly
 - Kiwix Dev (cannot use custom domain): dev login domain, used to experiment with new settings, etc ... typically disposed and recreated every now and then
   - `Dev01`: `c3337660-a10e-468c-958f-794f40b7dbb7`, `youthful-kilby-gjmhdbfds6`
 
@@ -26,15 +26,15 @@ Note the legacy Kiwix project ID was `a5c8ecae-3ead-4320-aaa1-e27bbfcafa38`
   - Passwordless Login:
     - Passkeys: Enable
       - Display Name: Kiwix (or Kiwix Staging or Kiwix Dev01, ...)
-      - Hostname: login.kiwix.org (or login-staging.kiwix.org, keep ory value for dev)
-      - Origins: https://login.kiwix.org (or https://login-staging.kiwix.org, keep ory value for dev)
+      - Hostname: ory.login.kiwix.org (or ory.login-staging.kiwix.org, keep ory value for dev)
+      - Origins: https://ory.login.kiwix.org (or https://ory.login-staging.kiwix.org, keep ory value for dev)
   - Two-factor auth
     - TOTP: Enable
       - Display Name: Kiwix (or Kiwix Staging or Kiwix Dev01, ...)
     - WebAuthN: Enable
       - Display Name: Kiwix (or Kiwix Staging or Kiwix Dev01, ...)
-      - Hostname: login.kiwix.org (or login-staging.kiwix.org)
-      - Origins: https://login.kiwix.org (or https://login-staging.kiwix.org)
+      - Hostname: ory.login.kiwix.org (or ory.login-staging.kiwix.org)
+      - Origins: https://ory.login.kiwix.org (or https://ory.login-staging.kiwix.org)
     - Lookup Secrets: Enable
   - Sessions:
     - Session cookie settings:
@@ -59,8 +59,8 @@ Note the legacy Kiwix project ID was `a5c8ecae-3ead-4320-aaa1-e27bbfcafa38`
           - Benoît: `https://mollie-bursate-signe.ngrok-free.dev/`
   - Custom domain (only for prod and staging):
    - Add domain:
-     - Domain: `login-staging.kiwix.org` or `login.kiwix.org`
-     - Cookie Domain: `login-staging.kiwix.org` or `login.kiwix.org` (do not use the root, no need to share these cookies everywhere on kiwix.org domains, we need CORS anyway)
+     - Domain: `ory.login-staging.kiwix.org` or `ory.login.kiwix.org`
+     - Cookie Domain: `ory.login-staging.kiwix.org` or `ory.login.kiwix.org` (do not use the root, no need to share these cookies everywhere on kiwix.org domains, we need CORS anyway)
      - Enable CORS: True
      - CORS Domains: `https://*.kiwix.org`, `https://*.openzim.org`
      - And do not forget to add CNAME in Gandi
@@ -125,10 +125,10 @@ local session = std.extVar('session');
 }
 ```
 
-|   Project        |   Audience (`<random_uuid>`)           |  Issuer (`issuer`)              |
-|------------------|----------------------------------------|---------------------------------|
-| Kiwix Staging.   | `309693e7-ad5e-4379-bf93-ba89314230fd` | https://login-staging.kiwix.org |
-| Kiwix Production | `bada4130-5143-4524-a0bb-0d69671beee2` | https://login.kiwix.org         |
+|   Project        |   Audience (`<random_uuid>`)           |  Issuer (`issuer`)                                     |
+|------------------|----------------------------------------|--------------------------------------------------------|
+| Kiwix Staging.   | `309693e7-ad5e-4379-bf93-ba89314230fd` | https://ory.login-staging.kiwix.org                    |
+| Kiwix Production | `bada4130-5143-4524-a0bb-0d69671beee2` | https://ory.login.kiwix.org                            |
 | Kiwix Dev01.     | `4b13d2ad-18e7-46e2-8f66-739f2632f79d` | https://youthful-kilby-gjmhdbfds6.projects.oryapis.com |
 
 - export the claim file base64-encoded:
@@ -394,7 +394,7 @@ The authentication flow occurs in the following order:
   ```
 
 - The frontend makes requests to the backend endpoints using the `id_token` to transfer the user's identity.
-  - The backend is configured with the JWKS URI (https://login.kiwix.org/.well-known/jwks.json), Kiwix issuer ([login.kiwix.org](https://login.kiwix.org) and client ID. 
+  - The backend is configured with the JWKS URI (https://ory.login.kiwix.org/.well-known/jwks.json), Kiwix issuer ([ory.login.kiwix.org](https://ory.login.kiwix.org) and client ID. 
   - The backend verifies the validity of `id_token`: signature matching JWKS URI keys, issuer matching Kiwix issuer, audience matching client ID.
   -The backend also verifies that the following keys exist in the decoded token:
   `exp`, `iss`, `iat`, `sub`, `name`, `amr` and `aud`. 
@@ -412,7 +412,7 @@ The authentication flow occurs in the following order:
     raise ValueError(
         "2FA authentication is mandatory but it looks like you only "
         "have one setup on Ory. Please, configure a second one on Ory at "
-        "https://login.kiwix.org/settings"
+        "https://ory.login.kiwix.org/settings"
     )
   ```
 
