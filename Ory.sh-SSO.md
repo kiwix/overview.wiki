@@ -26,14 +26,14 @@ Note the legacy Kiwix project ID was `a5c8ecae-3ead-4320-aaa1-e27bbfcafa38`
   - Passwordless Login:
     - Passkeys: Enable
       - Display Name: Kiwix (or Kiwix Staging or Kiwix Dev01, ...)
-      - Hostname: ory.login.kiwix.org (or ory.login-staging.kiwix.org, keep ory value for dev)
+      - Hostname: login.kiwix.org (or login-staging.kiwix.org, keep ory value for dev)
       - Origins: https://ory.login.kiwix.org (or https://ory.login-staging.kiwix.org, keep ory value for dev)
   - Two-factor auth
     - TOTP: Enable
       - Display Name: Kiwix (or Kiwix Staging or Kiwix Dev01, ...)
     - WebAuthN: Enable
       - Display Name: Kiwix (or Kiwix Staging or Kiwix Dev01, ...)
-      - Hostname: ory.login.kiwix.org (or ory.login-staging.kiwix.org)
+      - Hostname: login.kiwix.org (or login-staging.kiwix.org)
       - Origins: https://ory.login.kiwix.org (or https://ory.login-staging.kiwix.org)
     - Lookup Secrets: Enable
   - Sessions:
