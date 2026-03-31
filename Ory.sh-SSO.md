@@ -60,7 +60,7 @@ Note the legacy Kiwix project ID was `a5c8ecae-3ead-4320-aaa1-e27bbfcafa38`
   - Custom domain (only for prod and staging):
    - Add domain:
      - Domain: `ory.login-staging.kiwix.org` or `ory.login.kiwix.org`
-     - Cookie Domain: `ory.login-staging.kiwix.org` or `ory.login.kiwix.org` (do not use the root, no need to share these cookies everywhere on kiwix.org domains, we need CORS anyway)
+     - Cookie Domain: `login-staging.kiwix.org` or `login.kiwix.org` (share on whole login, but do not use the root, no need to share these cookies everywhere on kiwix.org domains, we need CORS anyway)
      - Enable CORS: True
      - CORS Domains: `https://*.kiwix.org`, `https://*.openzim.org`
      - And do not forget to add CNAME in Gandi
