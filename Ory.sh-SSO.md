@@ -65,21 +65,23 @@ Note the legacy Kiwix project ID was `a5c8ecae-3ead-4320-aaa1-e27bbfcafa38`
      - CORS Domains: `https://*.kiwix.org`, `https://*.openzim.org`
      - And do not forget to add CNAME in Gandi
 - OAuth:
-  - Create a new client
-  - Kind: Mobile or Single Page Application
-  - Client name: `Kiwix SPAs`
-  - Scope: `openid profile offline_access`
-  - Redirect URIs:
-    - Prod: `https://farm.openzim.org`
-    - Staging and Dev **ONLY**: 
-      - Uche: `https://lamb-arriving-partially.ngrok-free.app/oauth/callback`
-      - Benoît: `https://mollie-bursate-signe.ngrok-free.dev/oauth/callback`
+  - General:
+    - Issuer URL Configuration: check Issuer URL is `ory.login-staging.kiwix.org` or `ory.login.kiwix.org` 
+  - If you want to perform Oauth-based auth (instead of session login), create a new client
+    - Kind: Mobile or Single Page Application
+    - Client name: `Kiwix SPAs`
+    - Scope: `openid profile offline_access`
+    - Redirect URIs:
+      - Prod: `https://farm.openzim.org`
+      - Staging and Dev **ONLY**: 
+        - Uche: `https://lamb-arriving-partially.ngrok-free.app/oauth/callback`
+        - Benoît: `https://mollie-bursate-signe.ngrok-free.dev/oauth/callback`
   - Create another new client (for Zimfarm API auth itself, so that it can contact the CMS)
-  - Kind: Machine to machine
-  - Client name: Zimfarm
-  - Redirect URIs: remove any
-  - In show advanced settings:
-    - Audience: copy-paste audience from table below
+    - Kind: Machine to machine
+    - Client name: Zimfarm
+    - Redirect URIs: remove any
+    - In show advanced settings:
+      - Audience: copy-paste audience from table below
   
 - Configure session login with JWT exchange (see below)
 - Enable CORS for public endpoints:
