@@ -39,6 +39,8 @@ Reader    | Kiwix JS                             | Kiwix               | https:/
 
 * "When there is No Internet, There is Kiwix"
 
+* Less than 30 characters alternative: "Your offline knowledge gateway"
+
 ## Visuals
 
 Look at [icons and other visuals](https://github.com/kiwix/overview/tree/main/branding).
