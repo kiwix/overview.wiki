@@ -35,6 +35,10 @@ Reader    | Kiwix JS                             | Kiwix               | https:/
 * We expect the app long-description to write "Powered by Kiwix" (with "Kiwix" being a link to https://www.kiwix.org if possible)
 * The "About" (or similar) should clearly state that the engine is Kiwix
 
+## Sloan
+
+* "When there is No Internet, There is Kiwix"
+
 ## Visuals
 
 Look at [icons and other visuals](https://github.com/kiwix/overview/tree/main/branding).
