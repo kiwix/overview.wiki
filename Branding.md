@@ -28,8 +28,9 @@ Task      | Branded as                           | Own name            | Repo(s)
 Reader    | Kiwix PWA                            | Kiwix               | https://github.com/kiwix/kiwix-js-pwa      | https://pwa.kiwix.org      |
 Reader    | Kiwix JS                             | Kiwix               | https://github.com/kiwix/kiwix-js-pwa            | Electron app for various systems                           |
 
-## Custom Apps (all OSes)
+## Branded Apps (all OSes)
 
+* Official terminal is "Branded Apps" (and not anymore "Custom Apps")
 * The title should be the one of the content
 * The motto or the short-description of the custom does not have to name Kiwix
 * We expect the app long-description to write "Powered by Kiwix" (with "Kiwix" being a link to https://www.kiwix.org if possible)
