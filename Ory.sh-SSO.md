@@ -526,3 +526,17 @@ Applications need to continue maintaining a list of users with following propert
 - For now, roles and/or permissions
 
 Any DB field recording a user should do so with the internal ID (e.g. history records, object owner, ...). All other user fields are mutable and would not ensure database consistency in the long run.
+
+## What if Ory.sh is down?
+
+If Ory.sh, consequences as of May 2026 are:
+- users can't use CMS / Zimfarm anymore
+- communication between WP1 / Zimit-frontend / Zimfarm / CMS is down
+
+Should it be necessary, Kiwix ops have access to a local admin (username + password) in Zimfarm + CMS. 
+
+For this user to be usable, API and UI config have to be updated.
+
+On API side: set `AUTH_MODES: local,oauth` in `cms/api/api-configs.cm.yaml` and `AUTH_MODES: local,oauth-session` in `api/api-configs.cm.yaml` and `zimit/api/api-configs.cm.yaml`. 
+
+On UI side: set `"LOGIN_MODES": ["local", "oauth"]` in `zimfarm/ui/ui-configs.cm.yaml`, `zimit/farm-ui/farm-ui-configs.cm.yaml` and `cms/ui/ui-configs.cm.yaml`.
