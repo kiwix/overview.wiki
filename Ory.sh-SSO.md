@@ -84,7 +84,7 @@ Note the legacy Kiwix project ID was `a5c8ecae-3ead-4320-aaa1-e27bbfcafa38`
       - Audience: copy-paste audience from table below
   
 - Configure session login with JWT exchange (see below)
-- Enable CORS for public endpoints:
+- When using third party-domains (and only then ; typically in staging), enable CORS for public endpoints on these domains:
 
 ```
 ory patch project --project <project_id>  \
@@ -92,7 +92,7 @@ ory patch project --project <project_id>  \
   --replace '/cors_public/origins=["https://lamb-arriving-partially.ngrok-free.app","https://mollie-bursate-signe.ngrok-free.dev"]'
 ```
 
-NOTA: `/cors_public/origins` key is now an empty array on production project because it was sending twice the hostname in CORS header otherwise.
+NOTA: When `/cors_public/origins` is an empty list (typically in production), then `/cors_public/enabled` must be `false` or Ory will be sending twice the same origins in CORS header (which breaks in many browsers).
 
 ### Configure session login with JWT exchange
 
