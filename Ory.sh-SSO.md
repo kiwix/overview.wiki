@@ -82,8 +82,27 @@ Note the legacy Kiwix project ID was `a5c8ecae-3ead-4320-aaa1-e27bbfcafa38`
     - Redirect URIs: remove any
     - In show advanced settings:
       - Audience: copy-paste audience from table below
-  
+
+- Configure Token Webhook
+
+This webhook is necessary to populate some custom fields in the access token (see [why we need a token webhook](https://github.com/kiwix/overview/issues/175)).
+
+E.g. for production:
+
+```
+ory patch oauth2-config --project <project_id> \
+--add '/oauth2/token_hook/url="https://token-webhook.login.kiwix.org/token-webhook"' \
+--add '/oauth2/token_hook/auth/type="api_key"' \
+--add '/oauth2/token_hook/auth/config/in="header"' \
+--add '/oauth2/token_hook/auth/config/name="X-API-Key"' \
+--add '/oauth2/token_hook/auth/config/value="<api_key>"' \
+--format yaml
+```
+
+The `<api_key>` is a secret stored in the token webhook (sourced from a k8s secret). 
+
 - Configure session login with JWT exchange (see below)
+
 - When using third party-domains (and only then ; typically in staging), enable CORS for public endpoints on these domains:
 
 ```
