@@ -15,8 +15,8 @@ These are the "why" behind most of the rules below. When a new platform raises a
 
 ## 2. Screen structure
 The flow is a single modal/sheet with these regions, top to bottom:
-1. **Title bar** — "Donate", with the platform's native close/dismiss control (traffic lights on macOS, an "X" on iOS).
-1. **Intro line** — one short sentence giving the why (context for the donation). Keep it short; see §5 for copy guidance.
+1. **Title bar** — "Donate", with the platform's native close/dismiss control (ie. traffic lights on macOS, an "X" on iOS).
+1. **Intro line** — one short sentence giving the _why_ (context for the donation). Keep it short; see §5 for copy guidance.
 1. **Frequency toggle** — a native segmented control: Monthly / One time.
 1. **Currency selector** — always visible, next to the frequency toggle (not hidden inside the custom-amount field — see §4.2).
 1. **Amount grid** — 4 preset amounts in a 2×2 grid.
