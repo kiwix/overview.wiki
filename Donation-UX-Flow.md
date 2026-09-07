@@ -23,8 +23,10 @@ The flow is a single modal/sheet with these regions, top to bottom:
 1. **Custom amount field** — free-text input below the grid.
 1. **Primary action button** — "Continue," disabled until a valid amount is selected/entered.
 1. **Confirmation/review screen** — reached after "Continue." Shows the org name ("Support Kiwix"), the chosen frequency ("Monthly"), the chosen amount ("US.00"), a native platform-pay button ("Donate with Pay"), and a short reassurance line about payment security. This screen has its own back control (top-left arrow) that returns to step 3–7, not a full restart.
+
 Give this region more vertical breathing room than feels default. As a rule of thumb, use 1.5–2× the spacing you'd use in a dense list/settings screen.
-**Entry point: **on iOS this lives inside Settings → Misc, as a "♥ Support Kiwix" row alongside Feedback/Rate the App/About. Keep this pattern on other platforms — a heart icon + clear label, grouped with other "about the org" actions, rather than inventing a new location per platform. Do not place the donation button on the first screen.
+
+**Entry point:** On iOS this lives inside Settings → Misc, as a "♥ Support Kiwix" row alongside Feedback/Rate the App/About. Keep this pattern on other platforms — a heart icon + clear label, grouped with other "about the org" actions, rather than inventing a new location per platform. Do not place the donation button on the first screen.
 
 ## 3. Content decisions
 * **Monthly is the default/first tab, ahead of One-time.** This is deliberate — it's the higher-value action for the org, and putting it first (plus making it the pre-selected state) nudges toward recurring giving without removing the one-time option.
