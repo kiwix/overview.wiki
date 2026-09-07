@@ -22,11 +22,11 @@ The flow is a single modal/sheet with these regions, top to bottom:
 1. **Amount grid** — 4 preset amounts in a 2×2 grid.
 1. **Custom amount field** — free-text input below the grid.
 1. **Primary action button** — "Continue," disabled until a valid amount is selected/entered.
-1. **Confirmation/review screen** — reached after "Continue." Shows the org name ("Support Kiwix"), the chosen frequency ("Monthly"), the chosen amount ("US.00"), a native platform-pay button ("Donate with Pay"), and a short reassurance line about payment security. This screen has its own back control (top-left arrow) that returns to step 3–7, not a full restart.
+1. **Confirmation/review screen** — reached after "Continue." Shows the org name ("Support Kiwix"), the chosen frequency ("Monthly"), the chosen amount ("USD 5.00"), a native platform-pay button ("Donate with Apple Pay"), and a short reassurance line about payment security. This screen has its own back control (top-left arrow) that returns to step 3–7, not a full restart.
 
 Give this region more vertical breathing room than feels default. As a rule of thumb, use 1.5–2× the spacing you'd use in a dense list/settings screen.
 
-**Entry point:** On iOS this lives inside Settings → Misc, as a "♥ Support Kiwix" row alongside Feedback/Rate the App/About. Keep this pattern on other platforms — a heart icon + clear label, grouped with other "about the org" actions, rather than inventing a new location per platform. Do not place the donation button on the first screen.
+**Entry point:** On iOS this lives inside Settings → Misc, as a "♥ Support Kiwix" row alongside Feedback/Rate the App/About. Keep this pattern on other platforms — a heart icon + clear label, grouped with other "about the org" actions, rather than inventing a new location per platform.
 
 ## 3. Content decisions
 * **Monthly is the default/first tab, ahead of One-time.** This is deliberate — it's the higher-value action for the org, and putting it first (plus making it the pre-selected state) nudges toward recurring giving without removing the one-time option.
@@ -47,7 +47,7 @@ So the rule for future platforms is that the entry screen only ever offers _dism
 ### 4.4 Switching frequency after choosing a custom amount
 **Decision: the toggle stays live and switching just works, because there's nothing to reconcile.** Since Monthly and One-time share the same preset grid (§3) and the same custom-amount field, there's no per-frequency state that could conflict — switching tabs mid-entry doesn't need to reset or reconfirm anything. 
 ### 4.5 Tap-to-advance vs. select-then-confirm
-**Decision: select-then-confirm** — the opposite of what an earlier draft of this doc assumed. Tapping a preset amount only selects it (the button fills solid blue); the user still has to tap the separate "Continue" button to proceed, exactly like the custom-amount field. This is true for both presets and custom entry, so the interaction is consistent across the whole grid — there's no special "instant" behavior for presets. 
+**Decision: select-then-confirm** — the opposite of what an earlier draft of this doc assumed. Tapping a preset amount only selects it (the button fills solid blue); the user still has to tap the separate "Continue" button to proceed, exactly like the custom-amount field. This is true for both presets and custom entry, so the interaction is consistent across the whole grid — there's no special "instant" behaviour for presets. 
 Why this over tap-to-advance: it costs one extra tap, but it means the user always sees exactly what they've selected before committing to move forward, and it made the later addition of a review screen (§2 step 8, §4.1) straightforward, since "confirm" was already a discrete action rather than baked into selection. This is a case where principle #1 (no surprises / let the user see and confirm what they picked) won out over principle #2 (fewest possible taps) — worth keeping in mind since the two principles in §1 can pull in different directions, and this is the resolved example of how that tension was settled.
 
 ## 5. Platform-adaptation checklist
@@ -55,7 +55,7 @@ When porting this flow to a new platform, confirm each of these explicitly rathe
 * **Modal chrome** uses that platform's native dismiss pattern (not a custom back arrow).
 * **Segmented control, buttons, text fields** are native/system components, not custom-styled equivalents — this is what gets you dark mode, dynamic type, and accessibility "for free."
 * **Number formatting respects system locale**, not a hardcoded convention. (We initially assumed "always use periods for decimals," but the native components already localise this automatically per device/region — e.g. 5.00 vs 5,00 — so don't override it unless you notice the system is not recognising format.)
-* **Dark mode** is supported via semantic/system colors, not fixed hex values.
+* **Dark mode** is supported via semantic/system colours, not fixed hex values.
 * **Orientation:** if the platform's payment sheet (Apple Pay, Google Pay, etc.) doesn't support landscape, either build a landscape layout that still works up to the hand-off, or lock orientation to portrait for the duration of the donation flow. Please check the payment provider's constraints first — don't assume.
 * **Button placement** follows that platform's conventions for primary/destructive/dismiss actions (e.g. iOS: dismiss top-left, confirm top-right or bottom primary button) rather than reusing the previous platform's layout verbatim.
 
