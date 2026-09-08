@@ -67,21 +67,19 @@ Note the legacy Kiwix project ID was `a5c8ecae-3ead-4320-aaa1-e27bbfcafa38`
 - OAuth:
   - General:
     - Issuer URL Configuration: check Issuer URL is `ory.login-staging.kiwix.org` or `ory.login.kiwix.org` 
-  - If you want to perform Oauth-based auth (instead of session login), create a new client
-    - Kind: Mobile or Single Page Application
-    - Client name: `Kiwix SPAs`
-    - Scope: `openid profile offline_access`
-    - Redirect URIs:
-      - Prod: `https://farm.openzim.org`
-      - Staging and Dev **ONLY**: 
-        - Uche: `https://lamb-arriving-partially.ngrok-free.app/oauth/callback`
-        - Benoît: `https://mollie-bursate-signe.ngrok-free.dev/oauth/callback`
-  - Create another new client (for Zimfarm API auth itself, so that it can contact the CMS)
-    - Kind: Machine to machine
-    - Client name: Zimfarm
-    - Redirect URIs: remove any
-    - In show advanced settings:
-      - Audience: copy-paste audience from table below
+  - Create a new client per component (app deployment + component), e.g. Zimit Farm API or Zimit Farm Frontend)
+    - For frontend:
+      - Kind: Mobile or Single Page Application
+      - Client name: choose something explicit and add web URI in parenthesis whenever possible, e.g. `OpenZIM Zimfarm frontend (https://farm.openzim.org)`
+      - Scope: `openid profile offline_access`
+      - Redirect URIs: register proper URI, e.g. `https://farm.openzim.org/oauth/callback`
+      - Audience: register API client_id typically
+    - For backend, status, ...:
+      - Kind: machine-to-machine
+      - Client name: choose something explicit and add web URI in parenthesis whenever possible, e.g. `OpenZIM Zimfarm backend API (https://api.farm.openzim.org)`
+      - Scope: could be blanked, nvm
+      - Redirect URIs: none
+      - Audience (under show advanced settings): add client_id of other servers this API might contact (e.g. Zimfarm API registers the CMS API in its audience)
 
 - Configure Token Webhook
 
