@@ -73,6 +73,7 @@ Note the legacy Kiwix project ID was `a5c8ecae-3ead-4320-aaa1-e27bbfcafa38`
       - Client name: choose something explicit and add web URI in parenthesis whenever possible, e.g. `OpenZIM Zimfarm frontend (https://farm.openzim.org)`
       - Scope: `openid profile offline_access`
       - Redirect URIs: register proper URI, e.g. `https://farm.openzim.org/oauth/callback`
+      - Skip consent screen: True (see FAQ)
       - Audience: register API client_id typically
     - For backend, status, ...:
       - Kind: machine-to-machine
@@ -279,19 +280,9 @@ Beware that development and staging have strict rate limits: [Ory documentation 
 
 Ory proposes both session-based login and full OIDC. 
 
-Our situation is a bit special because it is what we call a first-party (see FAQ below). For a first-party scenario, even with multiple apps across multiple domains, **self-service session-based login with JWT exchange** is the better choice. This approach gives us the simplicity of session management for our main authentication flow while providing JWTs for inter-service communication (especially controlling access to APIs). Full OIDC is designed for third-party integrations and adds unnecessary complexity since we control all the applications.
+Our situation is a bit special because it is what we call a first-party (see FAQ below). We initially considered that for a first-party scenario, **self-service session-based login with JWT exchange** was the better choice. This proved to be **wrong** due to browsers implementing strict tracking protections and refusing to send the session cookie of kiwix.org domain when current UI was on an openzim.org domain.
 
-| Aspect | Session + JWT Exchange | Full OIDC |
-|--------|------------------------|-----------|
-| **Complexity** | Lower - direct session checks + token generation | Higher - full OAuth2 flows, token endpoints, refresh logic |
-| **First-party fit** | Excellent - optimized for trusted apps | Overkill - designed for third-party scenarios |
-| **Cross-domain** | Works well with JWT exchange for API calls | Works well but adds unnecessary redirect flows |
-| **Performance** | Faster - direct session validation | Slower - additional token validation/refresh |
-| **Security** | Strong - sessions are harder to steal than tokens | Strong - but introduces token storage risks |
-| **Flexibility** | Good for your use case | Better if you plan to onboard external apps later |
-| **Implementation** | Simpler integration code | More boilerplate (redirect URIs, state management) |
-
-We hence recommend to use the **self-service session-based login with JWT exchange**, but OIDC is also possible, up to the application owner to decide.
+We hence recommend to use the **full OIDC flow**, but session-based login is also possible if your application will run on kiwix.org domain, up to the application owner to decide.
 
 ## Self-service session-based login with JWT exchange
 
@@ -360,18 +351,20 @@ The authentication flow occurs in the following order:
   - `code_challenge`: code generated in previous step
   - `state`: state generated in previous step
   - `scope`: `openid profile offline_acess`. The `openid` scope is required for getting the `id_token` from the authorization server. The `profile`
-    scope is required to get basic information about the user and the `offline_access` is required to get a refresh token so the application
+    scope is required to get basic information about the user (which will be transfered into the access_token by the token webhook) and the `offline_access` is required to get a refresh token so the application
     can renew the user's access token.
+  - `audience`: the client ID of the system which will use the access token, if different from current client (typically the frontend issues the token but it is used only by the backend API)
 
     ```javascript
     const params = new URLSearchParams({
-      client_id: // client_id,
+      client_id: // frontend client_id typically,
       response_type: "code",
       redirect_uri: // callback url,
       state: state,
       code_challenge: codeChallenge,
       code_challenge_method: "S256",
       scope: "openid profile offline_access",
+      audience: // backend client_id typically,
     });
 
     const authUrl = `${authorizationUrl}?${params.toString()}`;
@@ -384,7 +377,7 @@ The authentication flow occurs in the following order:
   - `error`: Error code
   - `error_description`: Human readable error
 
-- On authentication sucess, the frontend validates the callback by:
+- On authentication success, the frontend validates the callback by:
   - retrieving the PKCE parameters from sessionStorage
   - validates `state` parameters matches stored value
   - clears PKCE parameters from sessionStorage (single use)
@@ -412,32 +405,16 @@ The authentication flow occurs in the following order:
      }
   ```
 
-- The frontend makes requests to the backend endpoints using the `id_token` to transfer the user's identity.
+- The frontend then makes requests to the backend endpoints using the `access_token`
   - The backend is configured with the JWKS URI (https://ory.login.kiwix.org/.well-known/jwks.json), Kiwix issuer ([ory.login.kiwix.org](https://ory.login.kiwix.org) and client ID. 
-  - The backend verifies the validity of `id_token`: signature matching JWKS URI keys, issuer matching Kiwix issuer, audience matching client ID.
-  -The backend also verifies that the following keys exist in the decoded token:
-  `exp`, `iss`, `iat`, `sub`, `name`, `amr` and `aud`. 
-  - The `amr` value is a list of the methods used to authenticate the user. As per the
-  [Ory docs](https://www.ory.com/docs/kratos/mfa/overview#authenticator-assurance-level-aal), `password`, `code` and `oidc` are categorized as first methods of login while `totp`, `webauthn` and `lookup_secret` are second authentication methods. 
-  - The backend hence ensures that users has authenticated with two levels of authentication (at least one first level and one second level values present in the `amr`. 
-  - This is necessary because while Ory can only enforce that when two factors are set on a given identity, then user  has to use both to login. But Ory has no mechanism to enforce that all users have two factors configured.
+  - The backend verifies the validity of `access_token`: signature matching JWKS URI keys, issuer matching Kiwix issuer, audience matching client ID.
+  - The backend also verifies that the following keys exist in the decoded token:
+  `exp`, `iss`, `iat`, `sub` and `aud`. 
+  - If we want to enforce two levels of authentication, the backend detects if access token comes from a "human" and if so, process the `ext.kiwix-aal` claim value to enforce it is set to "aal2"
+  - If we want to store "humans" display name, the backend shall use `ext.kiwix-name` claim value ; unicity of display name is not guaranteed at all, "spoofing" is pretty straightforward
+  - If verification is successful, the backend can consider the access_token is valid and uses the `sub` value to match identity on its internal list of accounts, get corresponding rights and reply according to request.
 
-  ```py
-  amr = set(decoded_token.get("amr", []))
-  if not (
-    {"password", "oidc", "code"} & amr
-    and {"webauthn", "lookup_secrets", "totp"} & amr
-  ):
-    raise ValueError(
-        "2FA authentication is mandatory but it looks like you only "
-        "have one setup on Ory. Please, configure a second one on Ory at "
-        "https://ory.login.kiwix.org/settings"
-    )
-  ```
-
-  If verification is successful, the backend can consider the id_token represent a valid user and uses the `sub` value to match user identity on its internal list of users, get corresponding rights and reply according to user request.
-
-- The frontend stores the `id_token` (and optionally the `access_token`) in local storage.
+- The frontend stores the `access_token` and `refresh_token`) in local storage.
 
 ### Token Refresh Flow
 
@@ -447,9 +424,11 @@ The authentication flow occurs in the following order:
   grant_type=refresh_token
   client_id={clientId}
   refresh_token={storedRefreshToken}
+  scope: "openid profile offline_access",
+  audience: // backend client_id typically,
   ```
 
-  The response is of the same structure as in the authentication flow
+It is very important to repeat intended scope and audience here to get proper access token in response. The response is of the same structure as in the regular authentication flow.
 
 ### Logout Flow
 
@@ -486,15 +465,17 @@ used with the Ory Account Experience self-service user flows.
 
 **References**: [Troubleshoot iframe related issues](https://www.ory.com/docs/troubleshooting/iframes)
 
-### Why do we use the ID token for backend authentication?
+### Why do we use the access token for backend authentication?
 
-`id_token`s contain verified user identity from the trusted identity provider. This allows the backend to verify signature and authentication mechanisms without
-calling Ory Auth (which would require an API key). The backend only needs to periodically refresh JWKS information which is then cached. The `access_token` on it's own does not provide any identity information and only provides details and is not
-useful in the context where the backend defines its own access privileges.
+`id_token`s contain verified user identity from the trusted identity provider. It is however strongly discouraged to use it as an authentication mean, only `access_token` is intended for that. `id_token`s are meant to be used directly by the client requesting it since it contains potentially many PIIs. We introduced the token webhook in our architecture exactly for that reason: add only strictly required info to the access_token. This also allows the backend to verify signature and authentication mechanisms without
+calling Ory Auth (which would require an API key). The backend only needs to periodically refresh JWKS information which is then cached. The `access_token` on it's own is now sufficient to provide strictly required identity information and let the backend defines its own details regarding access privileges.
 
 ### Why do we store tokens in localStorage?
 
-Choosing to store tokens in local storage is a tradeoff between usability and XSS risk. In addition, Ory rotates refresh tokens, meaning they become invalid after the first use, minimizing of refresh token theft. Ory also detects invalidated refresh token reuse and then invalidates all users access and refresh token, stopping any potentially ongoing attack. 
+Choosing to store tokens in local storage is a tradeoff between usability and XSS risk. Risk is deemed acceptable because:
+- Ory rotates refresh tokens, meaning they become invalid after the first use, minimizing of refresh token theft
+- Ory also detects invalidated refresh token reuse and then invalidates all users access and refresh token, stopping any potentially ongoing attack
+- Kiwix/openZIM are not a bank
 
 Using httpOnly cookies could be an alternative but it would require backend session management (an operational pain to keep it alive across app restarts) and interacting with the authorization server to validate the session (a risk in term of availability).
 
@@ -502,7 +483,7 @@ Using httpOnly cookies could be an alternative but it would require backend sess
 
 ### Why do we bypass the consent screen?
 
-Our applications require the `opendid`, `offline_access` and `profile` scopes to function properly. Letting a user unselect any of this means we need to check that
+Our applications require the `openid`, `offline_access` and `profile` scopes to function properly. Letting a user unselect any of this means we need to check that
 these required properties and explain to the user. Consent screens are not important in our scenario as the identity provider and resource provider are the same and
 there is no real transfer of information (what we call first-party scenario where resource server and authentication server are managed by the same party).
 
@@ -554,6 +535,10 @@ Should it be necessary, Kiwix ops have access to a local admin (username + passw
 
 For this user to be usable, API and UI config have to be updated.
 
-On API side: set `AUTH_MODES: local,oauth` in `cms/api/api-configs.cm.yaml` and `AUTH_MODES: local,oauth-session` in `api/api-configs.cm.yaml` and `zimit/api/api-configs.cm.yaml`. 
+On API side: set `AUTH_MODES: local,oauth` in `cms/api/api-configs.cm.yaml` and `AUTH_MODES: local,oauth-oidc` in `api/api-configs.cm.yaml` and `zimit/api/api-configs.cm.yaml`. 
 
 On UI side: set `"LOGIN_MODES": ["local", "oauth"]` in `zimfarm/ui/ui-configs.cm.yaml`, `zimit/farm-ui/farm-ui-configs.cm.yaml` and `cms/ui/ui-configs.cm.yaml`.
+
+## What if token webhook is down?
+
+This is now a mandatory component, it has same consequences than if Ory is down.
