@@ -12,6 +12,7 @@ These are the "why" behind most of the rules below. When a new platform raises a
 * **No surprises.** Every control should behave the way that platform's users already expect (standard components, standard button placement, standard gestures). Predictability = trust, and trust matters more on a donation/payment screen than almost anywhere else in the product.
 * **Low friction, few steps.** The whole point is to make giving money as easy as possible. Prefer fewer taps over extra confirmation steps, even if that costs a little clarity.
 * **Respect the platform, don't fight it.** Native modal patterns, native form controls, native locale formatting, dark mode, dynamic type, etc. should all be inherited from the OS rather than custom-built.
+* **Subtle placement, don't harass the user** The button to support has been placed subtly within the cards/books as well as the settings, there are no popups or CTAs at the top of the screen.
 
 ## 2. Screen structure
 The flow is a single modal/sheet with these regions, top to bottom:
