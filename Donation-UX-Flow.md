@@ -68,6 +68,8 @@ When porting this flow to a new platform, confirm each of these explicitly rathe
 Kiwix donations support USD, EUR, CHF — in that order (see currency picker in §2 step 4). The preset values shown should be: 5 / 10 / 25 / 50 with a 5.00 minimum entry for all of these currencies.
 
 ## 7. Out of scope
-Everything from the platform-pay button (e.g. "Donate with Pay") onward — success, error, and receipt screens are entirely owned by the native payment provider and cannot be customised. Final copywriting — wording can evolve if necessary. If you have any queries that are not addressed in this wiki or you feel like you're going to be off-brand, please [contact us](mailto:info@kiwix.org).
+Everything from the platform-pay button (e.g. "Donate with Pay") onward — success, error, and receipt screens are entirely owned by the native payment provider and cannot be customised. Final copywriting — wording can evolve if necessary. 
+
+If you have any queries that are not addressed in this wiki or you feel like you're going off-brand, please [contact us](mailto:info@kiwix.org).
 
 <img alt="Donation-flow" src="https://github.com/user-attachments/assets/1b741462-c714-4b00-b45a-1767e8a12f25" />
