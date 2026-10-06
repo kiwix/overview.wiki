@@ -12,7 +12,11 @@ These are the "why" behind most of the rules below. When a new platform raises a
 * **No surprises.** Every control should behave the way that platform's users already expect (standard components, standard button placement, standard gestures). Predictability = trust, and trust matters more on a donation/payment screen than almost anywhere else in the product.
 * **Low friction, few steps.** The whole point is to make giving money as easy as possible. Prefer fewer taps over extra confirmation steps, even if that costs a little clarity.
 * **Respect the platform, don't fight it.** Native modal patterns, native form controls, native locale formatting, dark mode, dynamic type, etc. should all be inherited from the OS rather than custom-built.
-* **Subtle placement, don't harass the user** The button to support has been placed subtly within the cards/books as well as the settings, there are no popups or CTAs at the top of the screen.
+* **Subtle placement, don't harass the user.** The button to support has been placed subtly within the cards/books as well as the settings, there are no popups or CTAs at the top of the screen. On iOS this lives in two places; a card which repeats every N ZIMs in the list, or inside Settings → Misc, as a "♥ Support Kiwix". Keep this pattern on other platforms — a clear label + heart icon. Do not invent a new location per platform.
+
+<img width="720" height="500" alt="Donation-button-placement" src="https://github.com/user-attachments/assets/129b8941-829a-4df3-95e0-1fd4c63a36f2" />
+
+
 
 ## 2. Screen structure
 The flow is a single modal/sheet with these regions, top to bottom:
@@ -26,8 +30,6 @@ The flow is a single modal/sheet with these regions, top to bottom:
 1. **Confirmation/review screen** — reached after "Continue." Shows the org name ("Support Kiwix"), the chosen frequency ("Monthly"), the chosen amount ("USD 5.00"), a native platform-pay button ("Donate with Apple Pay"), and a short reassurance line about payment security. This screen has its own back control (top-left arrow) that returns to step 3–7, not a full restart.
 
 Give this region more vertical breathing room than feels default. As a rule of thumb, use 1.5–2× the spacing you'd use in a dense list/settings screen.
-
-**Entry point:** On iOS this lives inside Settings → Misc, as a "♥ Support Kiwix" row alongside Feedback/Rate the App/About. Keep this pattern on other platforms — a heart icon + clear label, grouped with other "about the org" actions, rather than inventing a new location per platform.
 
 ## 3. Content decisions
 * **Monthly is the default/first tab, ahead of One-time.** This is deliberate — it's the higher-value action for the org, and putting it first (plus making it the pre-selected state) nudges toward recurring giving without removing the one-time option.
@@ -64,8 +66,6 @@ When porting this flow to a new platform, confirm each of these explicitly rathe
 Kiwix donations support USD, EUR, CHF — in that order (see currency picker in §2 step 4). The preset values shown should be: 5 / 10 / 25 / 50 with a 5.00 minimum entry for all of these currencies.
 
 ## 7. Out of scope
-Everything from the platform-pay button (e.g. "Donate with Pay") onward — success, error, and receipt screens are entirely owned by the native payment provider and cannot be customised.
-Final copywriting — wording can evolve if necessary. 
+Everything from the platform-pay button (e.g. "Donate with Pay") onward — success, error, and receipt screens are entirely owned by the native payment provider and cannot be customised. Final copywriting — wording can evolve if necessary. If you have any queries that are not addressed in this wiki or you feel like you're going to be off-brand, please [contact us](mailto:info@kiwix.org).
 
-<img alt="iOS-donation-page-screenshots" src="https://github.com/user-attachments/assets/6c086da8-af54-48b1-a538-672e5bfbee49" />
-
+<img alt="Donation-flow" src="https://github.com/user-attachments/assets/1b741462-c714-4b00-b45a-1767e8a12f25" />
