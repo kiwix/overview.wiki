@@ -12,7 +12,9 @@ These are the "why" behind most of the rules below. When a new platform raises a
 * **No surprises.** Every control should behave the way that platform's users already expect (standard components, standard button placement, standard gestures). Predictability = trust, and trust matters more on a donation/payment screen than almost anywhere else in the product.
 * **Low friction, few steps.** The whole point is to make giving money as easy as possible. Prefer fewer taps over extra confirmation steps, even if that costs a little clarity.
 * **Respect the platform, don't fight it.** Native modal patterns, native form controls, native locale formatting, dark mode, dynamic type, etc. should all be inherited from the OS rather than custom-built.
-* **Subtle placement, don't harass the user.** The button to support has been placed subtly within the cards/books as well as the settings, there are no popups or CTAs at the top of the screen. On iOS this lives in two places; a card which repeats every N ZIMs in the list, or inside Settings → Misc, as a "♥ Support Kiwix". Keep this pattern on other platforms — a clear label + heart icon. Do not invent a new location per platform.
+* **Subtle placement, don't harass the user.** The button to support has been placed subtly within the cards/books as well as the settings, there are no popups or CTAs at the top of the screen. On iOS this lives in two places; 
+  * a card which sticks to the bottom of the ZIM list, or when the list is long, repeats every N ZIMs as the user scrolls down... or
+  * inside Settings → Misc, as a "♥ Support Kiwix". Keep this pattern on other platforms — a clear label + heart icon. Do not invent a new location per platform.
 
 <img width="720" height="500" alt="Donation-button-placement" src="https://github.com/user-attachments/assets/129b8941-829a-4df3-95e0-1fd4c63a36f2" />
 
